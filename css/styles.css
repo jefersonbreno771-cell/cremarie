@@ -2255,7 +2255,7 @@ svg {
 /* ---------------- identidade CreMarie: preto, branco, azul e rosa ---------------- */
 :root { color-scheme: dark; }
 .hero { border: 1px solid #2b2d34; }
-.hero-arte { height: auto; aspect-ratio: 1000 / 739; max-height: 400px; background: #010101; }
+.hero-arte { width: 100%; height: auto; aspect-ratio: 1000 / 739; max-height: 400px; background: #010101; }
 .hero-arte .midia-foto { object-fit: contain; }
 .hero-conteudo { margin-top: 0; border-radius: 0; border-top: 1px solid rgba(240, 98, 146, 0.45); }
 .btn-primario, .chip.ativo { background: #f06292; color: #0a0a0a; border-color: #f06292; }
