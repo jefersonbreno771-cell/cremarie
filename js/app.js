@@ -261,7 +261,7 @@
     const destaques = DESTAQUES.map((id) => produtoPorId(id)).filter(Boolean);
     return `
     <section class="hero">
-      <div class="hero-arte">${CASA.fotoCapa ? `<img class="midia-foto" src="${esc(CASA.fotoCapa)}" alt="">` : arteHero()}</div>
+      <div class="hero-arte">${CASA.fotoCapa ? `<img class="midia-foto" src="${esc(CASA.fotoCapa)}" alt="Logo CreMarie">` : arteHero()}</div>
       <div class="hero-conteudo">
         <span class="selo ${status.aberto ? "selo-aberto" : "selo-fechado"}">
           <span class="selo-ponto" aria-hidden="true"></span>${esc(status.texto)}

@@ -20,6 +20,7 @@ const CASA = {
   facebook: "https://www.facebook.com/cremarie.gastronomia",
   avaliacao: "5,0",
   avaliacoes: 11,
+  fotoCapa: "assets/capa.jpg",
   fuso: "America/Sao_Paulo",
   mapa: "https://www.google.com/maps/search/?api=1&query=Rua+Santos+Dumont%2C+397%2C+Centro%2C+Dourado%2C+SP"
 };

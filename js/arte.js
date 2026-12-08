@@ -10,25 +10,25 @@ function __uidArte(prefixo) {
 const ART = {
   creme: "#fbf8f4",
   areia: "#efe2d3",
-  turquesa: "#1c807f",
-  turquesaClaro: "#d6f4f2",
-  turquesaMedio: "#7cc8c3",
+  turquesa: "#2e86c1",
+  turquesaClaro: "#d3e8f6",
+  turquesaMedio: "#85bfe4",
   cafe: "#4a3028",
   cafeClaro: "#8a6253",
   dourado: "#d9a441",
   terracota: "#c9704e",
   verde: "#7c9a6d",
   branco: "#ffffff",
-  rosa: "#f0c4bb"
+  rosa: "#f06292"
 };
 
 const __sombra = `<ellipse cx="200" cy="250" rx="104" ry="15" fill="${ART.cafe}" opacity=".08"/>`;
 
 function __fundoArte(semente = 0) {
   const combos = [
-    ["#d6f4f2", "#fbf8f4"],
-    ["#fbf8f4", "#eee1d2"],
-    ["#dff5f3", "#f8eee3"]
+    ["#d3e8f6", "#ffffff"],
+    ["#ffffff", "#fbd3e0"],
+    ["#d3e8f6", "#fbd3e0"]
   ];
   const [a, b] = combos[semente % combos.length];
   const id = __uidArte("grad");
