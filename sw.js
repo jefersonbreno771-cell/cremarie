@@ -1,0 +1,61 @@
+/* Service worker da CreMarie Caffè e Gastronomia
+   Estratégia: rede primeiro (cardápio sempre atualizado quando há internet)
+   e cache como reserva para uso offline. */
+
+const CACHE = "cremarie-v1";
+const ESSENCIAIS = [
+  "./",
+  "./index.html",
+  "./css/styles.css",
+  "./js/data.js",
+  "./js/icones.js",
+  "./js/arte.js",
+  "./js/app.js",
+  "./assets/logo.svg",
+  "./assets/icone-192.png",
+  "./assets/icone-512.png",
+  "./manifest.webmanifest"
+];
+
+self.addEventListener("install", (evento) => {
+  evento.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(ESSENCIAIS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (evento) => {
+  evento.waitUntil(
+    caches
+      .keys()
+      .then((chaves) => Promise.all(chaves.filter((c) => c !== CACHE).map((c) => caches.delete(c))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (evento) => {
+  const requisicao = evento.request;
+  if (requisicao.method !== "GET") return;
+
+  evento.respondWith(
+    fetch(requisicao)
+      .then((resposta) => {
+        if (resposta && resposta.ok && new URL(requisicao.url).origin === self.location.origin) {
+          const copia = resposta.clone();
+          caches.open(CACHE).then((cache) => cache.put(requisicao, copia));
+        }
+        return resposta;
+      })
+      .catch(async () => {
+        const guardada = await caches.match(requisicao);
+        if (guardada) return guardada;
+        if (requisicao.mode === "navigate") {
+          const pagina = await caches.match("./index.html");
+          if (pagina) return pagina;
+        }
+        throw new Error("Sem conexão e sem cópia em cache.");
+      })
+  );
+});

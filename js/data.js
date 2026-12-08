@@ -1,0 +1,606 @@
+/* =========================================================
+   CreMarie Caffè e Gastronomia
+   Dados da casa e cardápio.
+   Para atualizar o cardápio, edite apenas este arquivo.
+   ========================================================= */
+
+const CASA = {
+  nome: "CreMarie Caffè e Gastronomia",
+  assinatura: "Experiência Gastronômica",
+  bio: "Essência inesquecível. Sabores que falam por nós.",
+  endereco: "Rua Santos Dumont, 397",
+  complemento: "Centro, Dourado/SP",
+  referencia: "na lateral da Prefeitura",
+  whatsapp: "5516997540121",
+  whatsappExibicao: "(16) 99754-0121",
+  telefone: "5516996437793",
+  telefoneExibicao: "(16) 99643-7793",
+  instagram: "https://www.instagram.com/cremariecaffeegastronomia",
+  instagramExibicao: "@cremariecaffeegastronomia",
+  facebook: "https://www.facebook.com/cremarie.gastronomia",
+  avaliacao: "5,0",
+  avaliacoes: 11,
+  fuso: "America/Sao_Paulo",
+  mapa: "https://www.google.com/maps/search/?api=1&query=Rua+Santos+Dumont%2C+397%2C+Centro%2C+Dourado%2C+SP"
+};
+
+/* 0 = domingo ... 6 = sábado */
+const HORARIOS = {
+  0: { abre: 8, fecha: 22, rotulo: "Domingo" },
+  1: { abre: 14, fecha: 22, rotulo: "Segunda-feira" },
+  2: { abre: 14, fecha: 22, rotulo: "Terça-feira" },
+  3: { abre: 14, fecha: 22, rotulo: "Quarta-feira" },
+  4: { abre: 14, fecha: 22, rotulo: "Quinta-feira" },
+  5: { abre: 14, fecha: 22, rotulo: "Sexta-feira" },
+  6: { abre: 8, fecha: 22, rotulo: "Sábado" }
+};
+
+const CATEGORIAS = [
+  { id: "almoco", nome: "Almoço", arte: "almoco" },
+  { id: "cafe", nome: "Café", arte: "cafe" },
+  { id: "cappuccino", nome: "Cappuccino", arte: "cappuccino" },
+  { id: "chocolates", nome: "Chocolates", arte: "chocolate" },
+  { id: "vitaminas", nome: "Vitaminas, Sodas, Chás e Sucos", arte: "suco" },
+  { id: "milkshake", nome: "Milk Shake", arte: "milkshake" },
+  { id: "frappuccino", nome: "Frappuccino", arte: "frappuccino" },
+  { id: "bebidas", nome: "Bebidas", arte: "bebida" },
+  { id: "sorvetes", nome: "Sorvetes", arte: "sorvete" },
+  { id: "bolos", nome: "Bolos, Pães e Omeletes", arte: "bolos" },
+  { id: "lanches", nome: "Lanches e Combos", arte: "lanche" }
+];
+
+const ADICIONAIS = [
+  { id: "hamburguer", nome: "Adicional de Hambúrguer", preco: 10 },
+  { id: "bacon", nome: "Bacon", preco: 5 },
+  { id: "mucarela", nome: "Muçarela", preco: 4 },
+  { id: "ovo", nome: "Ovo", preco: 3 },
+  { id: "catupiry", nome: "Catupiry", preco: 5 },
+  { id: "cheddar", nome: "Cheddar", preco: 5 }
+];
+
+const PROTEINAS_ALMOCO = [
+  { nome: "Frango Parmegiana" },
+  { nome: "Contra Filé Grelhado" },
+  { nome: "Isca de Tilápia Empanada" }
+];
+
+const PRODUTOS = [
+  /* ---------------- ALMOÇO ---------------- */
+  {
+    id: "almoco-especial",
+    cat: "almoco",
+    nome: "Almoço Especial",
+    preco: 32,
+    desc: "De sexta a domingo, com batata frita, maionese e vinagrete.",
+    detalhes: "Almoço Especial de sexta a domingo. Escolha a massa e a proteína; acompanha batata frita, maionese e vinagrete.",
+    grupos: [
+      {
+        id: "massa",
+        titulo: "Escolha a massa",
+        rotulo: "Massa",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "Risoto de Parmesão" },
+          { nome: "Macarrão Tagliarini ao Molho Vermelho" },
+          { nome: "Nhoque ao Molho Vermelho" }
+        ]
+      },
+      {
+        id: "proteina",
+        titulo: "Escolha a proteína",
+        rotulo: "Proteína",
+        obrigatorio: true,
+        opcoes: PROTEINAS_ALMOCO
+      }
+    ]
+  },
+  {
+    id: "especial-tradicional",
+    cat: "almoco",
+    nome: "Especial Tradicional",
+    preco: 32,
+    desc: "Arroz, feijão, maionese, batata frita e vinagrete.",
+    detalhes: "Arroz ou arroz com bacon, feijão, maionese, batata frita e vinagrete. Escolha a proteína.",
+    grupos: [
+      {
+        id: "arroz",
+        titulo: "Escolha o arroz",
+        rotulo: "Arroz",
+        obrigatorio: true,
+        opcoes: [{ nome: "Arroz" }, { nome: "Arroz com Bacon" }]
+      },
+      {
+        id: "proteina",
+        titulo: "Escolha a proteína",
+        rotulo: "Proteína",
+        obrigatorio: true,
+        opcoes: PROTEINAS_ALMOCO
+      }
+    ]
+  },
+
+  /* ---------------- CAFÉ ---------------- */
+  {
+    id: "cafe-coado",
+    cat: "cafe",
+    nome: "Café Coado",
+    preco: 10,
+    desc: "Café coado, servido quente."
+  },
+  {
+    id: "expresso",
+    cat: "cafe",
+    nome: "Expresso",
+    preco: 5,
+    desc: "Café expresso curto."
+  },
+  {
+    id: "expresso-duplo",
+    cat: "cafe",
+    nome: "Expresso Duplo",
+    preco: 8,
+    desc: "Dose dupla de expresso."
+  },
+  {
+    id: "cafe-mocha",
+    cat: "cafe",
+    nome: "Café Mocha",
+    preco: 14,
+    desc: "Expresso com chocolate e leite."
+  },
+  {
+    id: "machiato",
+    cat: "cafe",
+    nome: "Machiato",
+    preco: 9,
+    desc: "Expresso com leite cremoso."
+  },
+  {
+    id: "expresso-nutella",
+    cat: "cafe",
+    nome: "Expresso Nutella",
+    preco: 8,
+    desc: "Expresso com Nutella."
+  },
+  {
+    id: "expresso-doce-de-leite",
+    cat: "cafe",
+    nome: "Expresso Doce de Leite",
+    preco: 8,
+    desc: "Expresso com doce de leite."
+  },
+  {
+    id: "expresso-pingado",
+    cat: "cafe",
+    nome: "Expresso Pingado",
+    preco: 7,
+    desc: "Expresso com leite."
+  },
+  {
+    id: "cafe-chantilly",
+    cat: "cafe",
+    nome: "Café com Chantilly",
+    preco: 14,
+    desc: "Café com chantilly."
+  },
+
+  /* ---------------- CAPPUCCINO ---------------- */
+  {
+    id: "cappuccino",
+    cat: "cappuccino",
+    nome: "Cappuccino",
+    preco: 14,
+    desc: "Cremoso, com o sabor que você escolher.",
+    grupos: [
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "Tradicional" },
+          { nome: "Canela" },
+          { nome: "Chocolate" },
+          { nome: "Nutella" },
+          { nome: "Doce de Leite" },
+          { nome: "Zero Açúcar" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "cappuccino-ice",
+    cat: "cappuccino",
+    nome: "Cappuccino Ice",
+    preco: 15,
+    desc: "Gelado e cremoso, com o sabor que você escolher.",
+    grupos: [
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "Tradicional" },
+          { nome: "Doce de Leite", preco: 3 },
+          { nome: "Nutella", preco: 3 }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- CHOCOLATES ---------------- */
+  {
+    id: "chocolate-quente",
+    cat: "chocolates",
+    nome: "Chocolate Quente",
+    preco: 12,
+    desc: "Chocolate quente e cremoso."
+  },
+  {
+    id: "chocolate-quente-chantilly",
+    cat: "chocolates",
+    nome: "Chocolate Quente com Chantilly",
+    preco: 14,
+    desc: "Chocolate quente com chantilly."
+  },
+  {
+    id: "chocolate-gelado",
+    cat: "chocolates",
+    nome: "Chocolate Gelado",
+    preco: 12,
+    desc: "Chocolate gelado e cremoso."
+  },
+  {
+    id: "chocolate-gelado-chantilly",
+    cat: "chocolates",
+    nome: "Chocolate Gelado com Chantilly",
+    preco: 14,
+    desc: "Chocolate gelado com chantilly."
+  },
+  {
+    id: "chocolate-cremoso",
+    cat: "chocolates",
+    nome: "Chocolate Cremoso",
+    preco: 14,
+    desc: "Chocolate cremoso."
+  },
+  {
+    id: "chocolate-cremoso-chantilly",
+    cat: "chocolates",
+    nome: "Chocolate Cremoso com Chantilly",
+    preco: 14,
+    desc: "Chocolate cremoso com chantilly."
+  },
+
+  /* ---------------- VITAMINAS, SODAS, CHÁS E SUCOS ---------------- */
+  {
+    id: "vitamina",
+    cat: "vitaminas",
+    nome: "Vitamina",
+    preco: 12,
+    desc: "Banana, leite em pó e mel."
+  },
+  {
+    id: "soda-italiana",
+    cat: "vitaminas",
+    nome: "Soda Italiana",
+    preco: 14,
+    desc: "Refrescante, com o sabor que você escolher.",
+    grupos: [
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "Pêssego" },
+          { nome: "Maçã Verde" },
+          { nome: "Morango" },
+          { nome: "Limão" },
+          { nome: "Tangerina" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "cha-pessego",
+    cat: "vitaminas",
+    nome: "Chá de Pêssego",
+    preco: 14,
+    desc: "Chá de pêssego."
+  },
+  {
+    id: "cha-chai",
+    cat: "vitaminas",
+    nome: "Chá Chai",
+    preco: 14,
+    desc: "Chá chai."
+  },
+  {
+    id: "suco-natural",
+    cat: "vitaminas",
+    nome: "Suco Natural",
+    nota: "Consultar",
+    desc: "Escolha o sabor do seu suco.",
+    grupos: [
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "Laranja" },
+          { nome: "Limão" },
+          { nome: "Maracujá" },
+          { nome: "Morango" },
+          { nome: "Abacaxi com Hortelã" }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- MILK SHAKE ---------------- */
+  {
+    id: "milk-shake",
+    cat: "milkshake",
+    nome: "Milk Shake",
+    preco: 13,
+    desc: "Cremoso, em 300 ml ou 500 ml. Escolha o sabor.",
+    grupos: [
+      {
+        id: "tamanho",
+        titulo: "Escolha o tamanho",
+        rotulo: "Tamanho",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "300 ml" },
+          { nome: "500 ml", preco: 2 }
+        ]
+      },
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "Doce de Leite" },
+          { nome: "Banana" },
+          { nome: "Morango" },
+          { nome: "Pistache" },
+          { nome: "Ovomaltine" },
+          { nome: "Blue Ice" },
+          { nome: "Oreo" },
+          { nome: "Chocolate" },
+          { nome: "Maracujá" },
+          { nome: "Nutella" },
+          { nome: "Limão" },
+          { nome: "Leite Ninho" }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- FRAPPUCCINO ---------------- */
+  {
+    id: "frappuccino",
+    cat: "frappuccino",
+    nome: "Frappuccino",
+    preco: 18,
+    desc: "Gelado e cremoso. Escolha o sabor.",
+    grupos: [
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [
+          { nome: "Morango" },
+          { nome: "Chocolate" },
+          { nome: "Ovomaltine" },
+          { nome: "Paçoca" },
+          { nome: "Nutella" },
+          { nome: "Ninho com Nutella" },
+          { nome: "Leite Ninho" }
+        ]
+      }
+    ]
+  },
+
+  /* ---------------- BEBIDAS ---------------- */
+  {
+    id: "refrigerante-lata",
+    cat: "bebidas",
+    nome: "Refrigerante Lata",
+    preco: 7,
+    desc: "Lata gelada."
+  },
+  {
+    id: "refrigerante-600",
+    cat: "bebidas",
+    nome: "Refrigerante 600 ml",
+    preco: 9,
+    desc: "Garrafa de 600 ml."
+  },
+  {
+    id: "agua-com-gas",
+    cat: "bebidas",
+    nome: "Água com Gás",
+    preco: 5,
+    desc: "Garrafa de água com gás."
+  },
+  {
+    id: "agua-sem-gas",
+    cat: "bebidas",
+    nome: "Água sem Gás",
+    preco: 4,
+    desc: "Garrafa de água sem gás."
+  },
+  {
+    id: "cervejas",
+    cat: "bebidas",
+    nome: "Cervejas",
+    nota: "Ver à disposição",
+    desc: "Opções conforme disponibilidade."
+  },
+
+  /* ---------------- SORVETES ---------------- */
+  {
+    id: "casquinha",
+    cat: "sorvetes",
+    nome: "Casquinha",
+    preco: 5,
+    desc: "Sorvete cremoso na casquinha."
+  },
+  {
+    id: "casquinha-recheada",
+    cat: "sorvetes",
+    nome: "Casquinha Recheada",
+    preco: 10,
+    desc: "Casquinha recheada, com o recheio que você escolher.",
+    grupos: [
+      {
+        id: "recheio",
+        titulo: "Escolha o recheio",
+        rotulo: "Recheio",
+        obrigatorio: true,
+        opcoes: [{ nome: "Nutella" }, { nome: "Doce de Leite" }]
+      }
+    ]
+  },
+  {
+    id: "cascao",
+    cat: "sorvetes",
+    nome: "Cascão",
+    preco: 8,
+    desc: "Sorvete cremoso no cascão.",
+    grupos: [
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [{ nome: "Chocolate" }, { nome: "Menta" }, { nome: "Baunilha" }]
+      }
+    ]
+  },
+  {
+    id: "mega-creme",
+    cat: "sorvetes",
+    nome: "Mega Creme",
+    preco: 10,
+    desc: "Sorvete cremoso, com o sabor que você escolher.",
+    grupos: [
+      {
+        id: "sabor",
+        titulo: "Escolha o sabor",
+        rotulo: "Sabor",
+        obrigatorio: true,
+        opcoes: [{ nome: "Bis" }, { nome: "M&M" }, { nome: "Polpa de Morango" }]
+      }
+    ]
+  },
+
+  /* ---------------- BOLOS, PÃES E OMELETES ---------------- */
+  {
+    id: "bolo-simples",
+    cat: "bolos",
+    nome: "Bolo Simples",
+    preco: 6,
+    desc: "Fatia de bolo."
+  },
+  {
+    id: "pao-chapa-manteiga",
+    cat: "bolos",
+    nome: "Pão na Chapa com Manteiga",
+    preco: 8,
+    desc: "Pão na chapa com manteiga."
+  },
+  {
+    id: "pao-chapa-requeijao",
+    cat: "bolos",
+    nome: "Pão na Chapa com Requeijão",
+    preco: 10,
+    desc: "Pão na chapa com requeijão."
+  },
+  {
+    id: "pao-de-queijo",
+    cat: "bolos",
+    nome: "Pão de Queijo",
+    preco: 8,
+    desc: "Pão de queijo."
+  },
+  {
+    id: "pao-de-queijo-requeijao",
+    cat: "bolos",
+    nome: "Pão de Queijo com Requeijão",
+    preco: 10,
+    desc: "Pão de queijo com requeijão."
+  },
+  {
+    id: "pao-de-queijo-nutella",
+    cat: "bolos",
+    nome: "Pão de Queijo com Nutella",
+    preco: 12,
+    desc: "Pão de queijo com Nutella."
+  },
+  {
+    id: "omelete-queijo",
+    cat: "bolos",
+    nome: "Omelete com Queijo",
+    preco: 18,
+    desc: "Acompanha salada."
+  },
+  {
+    id: "omelete-queijo-requeijao",
+    cat: "bolos",
+    nome: "Omelete com Queijo e Requeijão",
+    preco: 18,
+    desc: "Acompanha salada."
+  },
+
+  /* ---------------- LANCHES E COMBOS ---------------- */
+  {
+    id: "combo-especial",
+    cat: "lanches",
+    nome: "Combo Especial",
+    preco: 50,
+    desc: "1 X-Bacon + 1 X-Salada. Acompanha batata.",
+    detalhes: "Combo com 1 X-Bacon e 1 X-Salada. Todos os lanches acompanham batata.",
+    adicionais: true
+  },
+  {
+    id: "misto-quente",
+    cat: "lanches",
+    nome: "Misto Quente",
+    preco: 15,
+    desc: "Acompanha batata.",
+    adicionais: true
+  },
+  {
+    id: "queijo-quente",
+    cat: "lanches",
+    nome: "Queijo Quente",
+    preco: 12,
+    desc: "Acompanha batata.",
+    adicionais: true
+  },
+  {
+    id: "misto-quente-ovo",
+    cat: "lanches",
+    nome: "Misto Quente com Ovo",
+    preco: 18,
+    desc: "Acompanha batata.",
+    adicionais: true
+  },
+  {
+    id: "salgados-lanches-frios",
+    cat: "lanches",
+    nome: "Salgados Assados e Lanches Frios",
+    nota: "Consulte o valor",
+    desc: "Consulte as opções do dia. Acompanha batata."
+  }
+];
+
+/* Itens em destaque na tela inicial */
+const DESTAQUES = ["almoco-especial", "combo-especial", "milk-shake"];
