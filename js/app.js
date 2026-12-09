@@ -182,24 +182,6 @@
     if (n == null || n <= 0 || n > ESTOQUE_ALERTA) return "";
     return `<span class="selo-estoque">${n === 1 ? "Última unidade" : `Últimas ${n} unidades`}</span>`;
   }
-  /* Faixa de sorvete escorrendo, nas três cores da casquinha do logo. */
-  function calda() {
-    const faixa = (y, gotas) => {
-      let d = `M400 0V${y}`;
-      gotas.slice().sort((a, b) => b[0] - a[0]).forEach(([x, len, w]) => {
-        const r = w * 0.8, base = y + len - r;
-        d += `L${x + w} ${y}C${x + w * 0.5} ${y + len * 0.3} ${x + r} ${base - r * 0.6} ${x + r} ${base}`
-          + `A${r} ${r} 0 0 1 ${x - r} ${base}C${x - r} ${base - r * 0.6} ${x - w * 0.5} ${y + len * 0.3} ${x - w} ${y}`;
-      });
-      return `${d}L0 ${y}V0Z`;
-    };
-    return `<svg class="calda" viewBox="0 0 400 74" aria-hidden="true" focusable="false">
-      <path fill="#6aa5dc" d="${faixa(24, [[58, 46, 9], [182, 30, 7], [300, 50, 10], [372, 22, 6]])}"/>
-      <path fill="#fff8f0" d="${faixa(15, [[26, 20, 6], [120, 34, 8], [240, 18, 6], [338, 28, 7]])}"/>
-      <path fill="#f4a6c2" d="${faixa(7, [[86, 26, 7], [206, 40, 9], [270, 14, 5], [392, 18, 6]])}"/>
-    </svg>`;
-  }
-
   /* ---------------- avisos ---------------- */
   let __toastTimer = null;
   function mostrarToast(mensagem) {
@@ -238,9 +220,33 @@
     };
     app.innerHTML = (vistas[estado.rota] || vistaInicio)();
     app.className = `app app-${estado.rota}`;
+    renderTopo();
     renderNav();
     renderBarraCarrinho();
   }
+
+  /* Barra do topo: marca, acesso do dono e faixa de status com o relógio da casa. */
+  function horaDaCasa() {
+    return new Intl.DateTimeFormat("pt-BR", { timeZone: CASA.fuso, hour: "2-digit", minute: "2-digit" }).format(new Date());
+  }
+  function renderTopo() {
+    const topo = $("#topo");
+    if (!topo) return;
+    const status = statusCasa();
+    topo.innerHTML = `<div class="topbar-linha">
+        <a class="marca" href="#/inicio" aria-label="CreMarie Ice Cream, início">
+          <span class="marca-nome">Cre<span class="marca-azul">Marie</span><span class="marca-ponto">.</span></span>
+          <span class="marca-sub">Ice Cream · Delivery</span>
+        </a>
+        <a class="topbar-dono" href="#/dono" aria-label="Área do Proprietário">${icone("cadeado")}<span>Dono</span></a>
+      </div>
+      <div class="faixa-status ${status.aberto ? "aberto" : ""}">
+        <span class="faixa-ponto" aria-hidden="true"></span>
+        <span class="faixa-texto">${esc(status.texto)}</span>
+        <span class="faixa-hora mono" aria-label="Horário da loja">${horaDaCasa()}</span>
+      </div>`;
+  }
+  setInterval(() => { if (document.visibilityState === "visible") renderTopo(); }, 30000);
 
   function renderNav() {
     const rota = estado.rota;
@@ -284,120 +290,106 @@
   /* ---------------- início ---------------- */
   function vistaInicio() {
     const status = statusCasa();
+    const hoje = HORARIOS[status.dia];
     const destaques = DESTAQUES.map((id) => produtoPorId(id)).filter(Boolean);
+    const sorvetes = PRODUTOS.filter((p) => p.cat === "sorvetes");
+    const n2 = (n) => String(n).padStart(2, "0");
     return `
     <section class="hero">
-      <h1 class="sr-only">CreMarie Ice Cream</h1>
-      <div class="hero-arte">${CASA.fotoCapa ? `<img class="midia-foto" src="${esc(CASA.fotoCapa)}" alt="CreMarie Ice Cream · Delivery">` : arteHero()}</div>
-      <div class="hero-conteudo">
-        <span class="selo ${status.aberto ? "selo-aberto" : "selo-fechado"}">
-          <span class="selo-ponto" aria-hidden="true"></span>${esc(status.texto)}
-        </span>
-        <p class="hero-bio">${esc(CASA.bio)}</p>
-        <div class="avaliacao">
+      <h1 class="hero-titulo">Sorvete,<br><span class="vazado">café e</span><br>almoço<span class="ponto-rosa">.</span></h1>
+      <div class="hero-sub">
+        <p>${esc(CASA.bio)} No centro de Dourado, ${esc(CASA.referencia)}.</p>
+        <div class="hero-nota" aria-label="Nota ${CASA.avaliacao} de 5 em ${CASA.avaliacoes} avaliações">
           ${estrelas()}
           <strong>${CASA.avaliacao}</strong>
-          <span>(${CASA.avaliacoes} avaliações)</span>
-        </div>
-        <div class="hero-botoes">
-          <a class="btn btn-primario" href="#/cardapio">Ver cardápio</a>
-          <a class="btn btn-whats" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Ice Cream.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
+          <span>${CASA.avaliacoes} avaliações</span>
         </div>
       </div>
-      ${calda()}
-    </section>
-
-    <section class="secao secao-destaques">
-      <div class="secao-topo">
-        <h2>Destaques da casa</h2>
-        <a class="link-seta" href="#/cardapio">Ver tudo ${icone("seta")}</a>
-      </div>
-      <div class="destaques-lista">
-        ${destaques
-          .map(
-            (produto) => `<button class="destaque-card" data-acao="abrir-item" data-id="${produto.id}">
-              <span class="destaque-arte">${midia(produto, produto.arte || categoriaDoProduto(produto).arte, hashSimples(produto.id))}</span>
-              <span class="destaque-info">
-                <span class="destaque-nome">${esc(produto.nome)}</span>
-                <span class="destaque-preco">${Loja.esgotado(produto) ? "Esgotado" : rotuloPreco(produto)}</span>
-                ${seloEstoque(produto)}
-              </span>
-            </button>`
-          )
-          .join("")}
+      ${CASA.fotoHero ? `<figure class="hero-foto"><img src="${esc(CASA.fotoHero)}" alt="Taça de sorvete com calda de chocolate e chantilly" fetchpriority="high"></figure>` : ""}
+      <div class="hero-acoes">
+        <a class="acao-rosa" href="#/cardapio">Ver cardápio</a>
+        <a class="acao-azul" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Ice Cream.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
       </div>
     </section>
 
-    <section class="secao">
-      <div class="secao-topo"><h2>O que vai ser hoje?</h2></div>
-      <div class="categorias-grade">
-        ${CATEGORIAS.map(
-          (categoria, indice) => `<button class="categoria-card" data-acao="ver-categoria" data-cat="${categoria.id}">
-            <span class="categoria-arte">${midia(categoria, categoria.arte, indice)}</span>
-            <span class="categoria-nome">${esc(categoria.nome)}</span>
-          </button>`
-        ).join("")}
+    <section class="faixa-info" aria-label="Resumo da loja">
+      <div><span class="rotulo">Avaliação</span><strong>${CASA.avaliacao}<small> / 5</small></strong></div>
+      <div><span class="rotulo">Pedido</span><strong>Entrega<small> ou </small>retirada</strong></div>
+      <div><span class="rotulo">Hoje</span><strong class="mono">${hoje.abre}h–${hoje.fecha}h</strong></div>
+    </section>
+
+    <section class="bloco-sec" aria-labelledby="h-destaques">
+      <div class="sec-cab">
+        <span class="sec-num mono">01</span>
+        <h2 id="h-destaques">Destaques da casa</h2>
+        <a class="sec-mais" href="#/cardapio">Ver tudo</a>
+      </div>
+      <div class="tabela">
+        ${destaques.map((produto, i) => `<button class="linha-destaque ${produto.foto ? "com-foto" : ""} ${Loja.esgotado(produto) ? "esgotado" : ""}" data-acao="abrir-item" data-id="${produto.id}">
+          ${produto.foto ? `<img class="linha-foto" src="${esc(produto.foto)}" alt="" loading="lazy">` : `<span class="linha-num mono">${n2(i + 1)}</span>`}
+          <span class="linha-corpo">
+            <span class="linha-nome">${esc(produto.nome)}</span>
+            <span class="linha-desc">${esc(produto.desc)}</span>
+            ${seloEstoque(produto)}
+          </span>
+          <span class="linha-preco mono">${Loja.esgotado(produto) ? "Esgotado" : temVariacaoDePreco(produto) ? `<small>a partir de</small>${moeda(menorPreco(produto))}` : rotuloPreco(produto)}</span>
+        </button>`).join("")}
       </div>
     </section>
 
-    <section class="secao">
-      <div class="sobre-card">
-        <p class="olho">Sobre a casa</p>
-        <h2>Um cantinho em Dourado</h2>
-        <p>No centro de Dourado, na lateral da Prefeitura, a CreMarie Ice Cream reúne cafés especiais, sorvetes cremosos, almoços de fim de semana, porções e lanches.</p>
-        <p class="citacao">“${esc(CASA.bio)}”</p>
-        <div class="especialidades">
-          <span>Sorvete cremoso</span>
-          <span>Cafés especiais</span>
-          <span>Almoço de fim de semana</span>
-          <span>Porções</span>
-          <span>Lanches</span>
-        </div>
+    <section class="bloco-sec" aria-labelledby="h-cardapio">
+      <div class="sec-cab">
+        <span class="sec-num mono">02</span>
+        <h2 id="h-cardapio">Explore o cardápio</h2>
+      </div>
+      <div class="tabela">
+        ${CATEGORIAS.map((categoria, i) => {
+          const qtd = PRODUTOS.filter((p) => p.cat === categoria.id).length;
+          return `<button class="linha-categoria" data-acao="ver-categoria" data-cat="${categoria.id}">
+            <span class="linha-num mono">${n2(i + 1)}</span>
+            <span class="linha-nome">${esc(categoria.nome)}</span>
+            <span class="linha-qtd">${qtd} ${qtd === 1 ? "item" : "itens"}</span>
+            <span class="linha-seta" aria-hidden="true">${icone("seta")}</span>
+          </button>`;
+        }).join("")}
       </div>
     </section>
 
-    <section class="secao">
-      <div class="encomenda-card">
-        <div class="encomenda-card-arte">${arte("encomenda", 2)}</div>
-        <div class="encomenda-card-info">
-          <p class="olho">Festas e encomendas</p>
-          <h2>Mini salgados para a sua comemoração</h2>
-          <p>Sob encomenda, do jeitinho que a sua festa pede.</p>
-          <a class="btn btn-contorno" href="#/encomendas">Fazer encomenda ${icone("seta")}</a>
-        </div>
+    ${sorvetes.length ? `<section class="cartaz" aria-labelledby="h-sorvetes">
+      <p class="cartaz-chamada">Sorvete cremoso</p>
+      <h2 id="h-sorvetes">Casquinha, cascão ou mega creme?</h2>
+      <div class="cartaz-grade">
+        <ul class="cartaz-lista">
+          ${sorvetes.map((p) => `<li><button data-acao="abrir-item" data-id="${p.id}" ${Loja.esgotado(p) ? 'class="esgotado"' : ""}>
+            <span class="cartaz-nome">${esc(p.nome)}</span>
+            <span class="cartaz-preco mono">${Loja.esgotado(p) ? "Esgotado" : moeda(menorPreco(p))}</span>
+          </button></li>`).join("")}
+        </ul>
+        ${CASA.fotoSorvete ? `<figure class="cartaz-foto"><img src="${esc(CASA.fotoSorvete)}" alt=""></figure>` : ""}
+      </div>
+      <button class="cartaz-botao" data-acao="ver-categoria" data-cat="sorvetes">Ver todos os sorvetes ${icone("seta")}</button>
+    </section>` : ""}
+
+    <section class="bloco-sec" aria-labelledby="h-encomendas">
+      <div class="sec-cab">
+        <span class="sec-num mono">03</span>
+        <h2 id="h-encomendas">Festas e encomendas</h2>
+      </div>
+      <div class="encomenda-linha">
+        <p>Mini salgados sob encomenda para aniversários e comemorações. Combine a data e a quantidade direto com a casa.</p>
+        <a class="acao-contorno" href="#/encomendas">Fazer encomenda</a>
       </div>
     </section>
 
-    <section class="secao">
-      <div class="info-card">
-        <div class="info-linha">
-          <span class="info-icone">${icone("relogio")}</span>
-          <div>
-            <strong>Horário</strong>
-            <p>Segunda a sexta, 14h às 22h<br>Sábado e domingo, 8h às 22h</p>
-          </div>
-        </div>
-        <div class="info-linha">
-          <span class="info-icone">${icone("mapa")}</span>
-          <div>
-            <strong>Endereço</strong>
-            <p>${esc(CASA.endereco)} — ${esc(CASA.complemento)}<br>${esc(CASA.referencia)}</p>
-          </div>
-        </div>
-        <div class="info-linha">
-          <span class="info-icone">${icone("whatsapp")}</span>
-          <div>
-            <strong>Contato</strong>
-            <p><a href="${linkWhatsApp("Olá! Vim pelo cardápio digital da CreMarie.")}" target="_blank" rel="noopener">${CASA.whatsappExibicao}</a> · <a href="tel:+${CASA.telefone}">${CASA.telefoneExibicao}</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="rodape">
-      <p>CreMarie Ice Cream</p>
-      <p>Dourado/SP · ${esc(CASA.assinatura)}</p>
-      <p><a class="link-dono" href="#/dono">Área do Proprietário</a></p>
+    <footer class="rodape-grande">
+      <p class="rodape-marca" aria-hidden="true">Cre<span class="marca-azul">Marie</span><span class="marca-ponto">.</span></p>
+      <dl class="rodape-dados">
+        <div><dt>Horário</dt><dd>Seg a sex, 14h às 22h<br>Sáb e dom, 8h às 22h</dd></div>
+        <div><dt>Endereço</dt><dd>${esc(CASA.endereco)}<br>${esc(CASA.complemento)}</dd></div>
+        <div><dt>WhatsApp</dt><dd><a href="${linkWhatsApp("Olá! Vim pelo cardápio digital da CreMarie.")}" target="_blank" rel="noopener">${CASA.whatsappExibicao}</a></dd></div>
+        <div><dt>Telefone</dt><dd><a href="tel:+${CASA.telefone}">${CASA.telefoneExibicao}</a></dd></div>
+      </dl>
+      <p class="rodape-nota">${esc(CASA.nome)} · Dourado/SP · <a class="link-dono" href="#/dono">Área do Proprietário</a></p>
     </footer>`;
   }
 
@@ -448,17 +440,17 @@
 
   function cardProduto(produto) {
     const consultar = produto.preco == null;
-    return `<article class="item-card ${Loja.esgotado(produto) ? "esgotado" : ""}" data-acao="abrir-item" data-id="${produto.id}" tabindex="0" role="button" aria-label="${esc(produto.nome)}">
-      <div class="item-arte">${midia(produto, produto.arte || categoriaDoProduto(produto).arte, hashSimples(produto.id))}</div>
+    const esgotado = Loja.esgotado(produto);
+    const preco = esgotado ? "Esgotado" : consultar ? esc(produto.nota || "Consultar")
+      : temVariacaoDePreco(produto) ? `<small>a partir de</small>${moeda(menorPreco(produto))}` : moeda(produto.preco);
+    return `<article class="item-card ${produto.foto ? "com-foto" : ""} ${esgotado ? "esgotado" : ""}" data-acao="abrir-item" data-id="${produto.id}" tabindex="0" role="button" aria-label="${esc(produto.nome)}">
+      ${produto.foto ? `<img class="item-foto" src="${esc(produto.foto)}" alt="" loading="lazy" decoding="async">` : ""}
       <div class="item-corpo">
         <h3 class="item-nome">${esc(produto.nome)}</h3>
         <p class="item-desc">${esc(produto.desc)}</p>
         ${seloEstoque(produto)}
-        <div class="item-rodape">
-          <span class="item-preco ${consultar ? "consultar" : ""}">${Loja.esgotado(produto) ? "Esgotado" : rotuloPreco(produto)}</span>
-          <span class="item-mais">${consultar ? icone("whatsapp") : icone("mais")}</span>
-        </div>
       </div>
+      <span class="item-preco mono ${consultar ? "consultar" : ""}">${preco}</span>
     </article>`;
   }
 
@@ -479,7 +471,7 @@
       .filter((grupo) => grupo.itens.length)
       .map(
         ({ categoria, itens }) => `<section class="grupo-menu">
-          <h2 class="grupo-titulo"><span>${esc(categoria.nome)}</span><small>${itens.length}</small></h2>
+          <h2 class="grupo-titulo"><span class="sec-num mono">${String(CATEGORIAS.indexOf(categoria) + 1).padStart(2, "0")}</span><span>${esc(categoria.nome)}</span><i class="regua" aria-hidden="true"></i><small class="mono">${itens.length}</small></h2>
           <div class="itens-lista">${itens.map(cardProduto).join("")}</div>
         </section>`
       )
@@ -489,9 +481,8 @@
   function vistaCardapio() {
     return `
     <header class="topo-pagina">
-      <p class="olho">Cardápio</p>
-      <h1>Escolha com calma</h1>
-      <p class="topo-sub">Cafés, doces, salgados e almoço. Tem algo para cada fome.</p>
+      <h1>Cardápio</h1>
+      <p class="topo-sub">Sorvetes, cafés, lanches e almoço. Item esgotado aparece marcado e não entra no pedido.</p>
     </header>
     <div class="busca">
       ${icone("busca")}

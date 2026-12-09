@@ -31,7 +31,8 @@ js/arte.js            ilustrações em SVG
 js/icones.js          ícones em SVG
 js/app.js             telas, carrinho, pedido e encomendas
 assets/               logo e ícones do app
-assets/fonts/         fontes Gloock e Nunito (licença SIL OFL), guardadas no app para funcionar offline
+assets/fonts/         fontes Archivo e Space Mono (licença SIL OFL), guardadas no app para funcionar offline
+assets/fotos/         fotos da home (troque por fotos reais da casa e ajuste fotoHero/fotoSorvete em js/data.js)
 manifest.webmanifest  dados de instalação (PWA)
 sw.js                 cache para uso offline
 ```

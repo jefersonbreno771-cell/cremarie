@@ -14,6 +14,7 @@ const ICONES = {
   busca: '<circle cx="11" cy="11" r="7.2"/><path d="m20.5 20.5-4.1-4.1"/>',
 
   mais: '<path d="M12 5v14M5 12h14"/>',
+  cadeado: '<rect x="4.5" y="10.5" width="15" height="10" rx="1"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
   sino: '<path d="M6 9.5a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15.5 6 9.5z"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/>',
   menos: '<path d="M5 12h14"/>',
   fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
