@@ -319,6 +319,8 @@
       <div><span class="rotulo">Hoje</span><strong class="mono">${hoje.abre}h–${hoje.fecha}h</strong></div>
     </section>
 
+    ${typeof Instalar === "undefined" ? "" : Instalar.cartao()}
+
     <section class="bloco-sec" aria-labelledby="h-destaques">
       <div class="sec-cab">
         <span class="sec-num mono">01</span>
@@ -390,7 +392,7 @@
         <div><dt>WhatsApp</dt><dd><a href="${linkWhatsApp("Olá! Vim pelo cardápio digital da CreMarie.")}" target="_blank" rel="noopener">${CASA.whatsappExibicao}</a></dd></div>
         <div><dt>Telefone</dt><dd><a href="tel:+${CASA.telefone}">${CASA.telefoneExibicao}</a></dd></div>
       </dl>
-      <p class="rodape-nota">${esc(CASA.nome)} · Dourado/SP · <a class="link-dono" href="#/dono">Área do Proprietário</a></p>
+      <p class="rodape-nota">${esc(CASA.nome)} · Dourado/SP · <a class="link-dono" href="#/dono">Área do Proprietário</a>${typeof Instalar === "undefined" || !Instalar.disponivel() ? "" : ` · <button type="button" class="link-dono link-botao" data-instalar="abrir">Instalar o app</button>`}</p>
     </footer>`;
   }
 
