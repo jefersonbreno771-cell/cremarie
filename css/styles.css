@@ -2271,3 +2271,26 @@ svg {
 .ficha-backdrop { background: rgba(0, 0, 0, 0.7); }
 .opcao:not(.marcada) .opcao-marca { border-color: #737987; }
 .encomenda-card .btn-contorno { color: #fff; }
+
+/* ---------------- estoque e área do proprietário ---------------- */
+.esgotado { opacity: 0.55; }
+.btn:disabled, .btn-mini:disabled { opacity: 0.45; cursor: default; }
+.link-dono { color: var(--cafe-suave); text-decoration: underline; }
+.dono-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.dono-nums .bloco { padding: 14px 8px; text-align: center; }
+.dono-nums strong { display: block; font-size: 17px; color: #f06292; }
+.dono-nums span, .dono-tag { font-size: 11.5px; color: var(--cafe-suave); display: block; }
+.dono-h2 { margin: 24px 2px 10px; font-size: 22px; }
+.dono-item { padding: 12px 14px; }
+.dono-item.baixo { border-color: #f48fb1; }
+.dono-item.baixo .dono-tag { color: #f48fb1; font-weight: 800; }
+.dono-item.zero { border-color: #f06292; background: #33151f; }
+.dono-item.zero .dono-tag { color: #ff8a80; font-weight: 800; }
+.dono-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.dono-linha .btn-mini { min-height: 40px; min-width: 44px; border: 1px solid #2e86c1; border-radius: 999px; padding: 0 14px; background: #16324a; color: #fff; font-weight: 700; font-size: 13px; }
+.dono-linha .btn-mini.ghost { background: transparent; border-color: #555b68; }
+.dono-qtd, .dono-select { background: #0a0a0a; border: 1px solid #555b68; border-radius: 12px; color: #fff; padding: 9px; font-size: 16px; }
+.dono-qtd { width: 72px; text-align: center; }
+.dono-select { width: 100%; }
+.dono-itens { margin: 8px 0; font-size: 13.5px; }
+.dono-foto { width: 110px; border-radius: 12px; display: block; }

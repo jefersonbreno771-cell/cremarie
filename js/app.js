@@ -112,6 +112,8 @@
 
   function statusCasa() {
     const { dia, minutos } = agoraNaCasa();
+    if (Loja.modo === "fechado") return { aberto: false, manual: true, texto: "Fechado no momento", dia, proximaHora: HORARIOS[dia].abre };
+    if (Loja.modo === "aberto") return { aberto: true, texto: "Aberto agora", dia, proximaHora: HORARIOS[dia].fecha };
     const hoje = HORARIOS[dia];
     const abre = hoje.abre * 60;
     const fecha = hoje.fecha * 60;
@@ -187,7 +189,7 @@
   }
 
   /* ---------------- navegação ---------------- */
-  const ROTAS = ["inicio", "cardapio", "encomendas", "contato", "carrinho", "finalizar", "confirmacao"];
+  const ROTAS = ["inicio", "cardapio", "encomendas", "contato", "carrinho", "finalizar", "confirmacao", "dono"];
   function rotaDoHash() {
     const rota = location.hash.replace(/^#\/?/, "");
     return ROTAS.includes(rota) ? rota : "inicio";
@@ -208,7 +210,8 @@
       contato: vistaContato,
       carrinho: vistaCarrinho,
       finalizar: vistaFinalizar,
-      confirmacao: vistaConfirmacao
+      confirmacao: vistaConfirmacao,
+      dono: () => (typeof Dono === "undefined" ? "" : Dono.vista())
     };
     app.innerHTML = (vistas[estado.rota] || vistaInicio)();
     app.className = `app app-${estado.rota}`;
@@ -242,7 +245,7 @@
   function renderBarraCarrinho() {
     const barra = $("#cart-bar");
     const quantidade = quantidadeCarrinho();
-    const esconder = !quantidade || ["carrinho", "finalizar", "confirmacao"].includes(estado.rota);
+    const esconder = !quantidade || ["carrinho", "finalizar", "confirmacao", "dono"].includes(estado.rota);
     if (esconder) {
       barra.hidden = true;
       barra.innerHTML = "";
@@ -293,7 +296,7 @@
               <span class="destaque-arte">${midia(produto, produto.arte || categoriaDoProduto(produto).arte, hashSimples(produto.id))}</span>
               <span class="destaque-info">
                 <span class="destaque-nome">${esc(produto.nome)}</span>
-                <span class="destaque-preco">${rotuloPreco(produto)}</span>
+                <span class="destaque-preco">${Loja.esgotado(produto) ? "Esgotado" : rotuloPreco(produto)}</span>
               </span>
               <span class="destaque-seta">${icone("seta")}</span>
             </button>`
@@ -371,6 +374,7 @@
     <footer class="rodape">
       <p>CreMarie Ice Cream</p>
       <p>Dourado/SP · ${esc(CASA.assinatura)}</p>
+      <p><a class="link-dono" href="#/dono">Área do Proprietário</a></p>
     </footer>`;
   }
 
@@ -421,13 +425,13 @@
 
   function cardProduto(produto) {
     const consultar = produto.preco == null;
-    return `<article class="item-card" data-acao="abrir-item" data-id="${produto.id}" tabindex="0" role="button" aria-label="${esc(produto.nome)}">
+    return `<article class="item-card ${Loja.esgotado(produto) ? "esgotado" : ""}" data-acao="abrir-item" data-id="${produto.id}" tabindex="0" role="button" aria-label="${esc(produto.nome)}">
       <div class="item-arte">${midia(produto, produto.arte || categoriaDoProduto(produto).arte, hashSimples(produto.id))}</div>
       <div class="item-corpo">
         <h3 class="item-nome">${esc(produto.nome)}</h3>
         <p class="item-desc">${esc(produto.desc)}</p>
         <div class="item-rodape">
-          <span class="item-preco ${consultar ? "consultar" : ""}">${rotuloPreco(produto)}</span>
+          <span class="item-preco ${consultar ? "consultar" : ""}">${Loja.esgotado(produto) ? "Esgotado" : rotuloPreco(produto)}</span>
           <span class="item-mais">${consultar ? icone("whatsapp") : icone("mais")}</span>
         </div>
       </div>
@@ -677,11 +681,54 @@
     </div>`;
   }
 
+  function cabeNoEstoque(produto, extra) {
+    if (produto.estoque == null) return true;
+    const noCarrinho = estado.carrinho.reduce((s, i) => s + (i.produtoId === produto.id ? i.qtd : 0), 0);
+    if (noCarrinho + extra <= produto.estoque) return true;
+    mostrarToast(produto.estoque > 0 ? `Só temos ${produto.estoque} de ${produto.nome}.` : `${produto.nome} esgotou.`);
+    return false;
+  }
+
+  /* acerta o carrinho com o cardápio e os preços atuais */
+  function conferirCarrinho() {
+    if (!Loja.online) return;
+    const antes = JSON.stringify(estado.carrinho);
+    estado.carrinho = estado.carrinho.filter((item) => {
+      const produto = produtoPorId(item.produtoId);
+      if (!produto || produto.preco == null) return false;
+      let unit = produto.preco;
+      for (const grupo of produto.grupos || []) {
+        const escolha = item.opcoes.find((o) => o.rotulo === grupo.rotulo);
+        const opcao = escolha && grupo.opcoes.find((o) => o.nome === escolha.escolha);
+        if (!opcao && (escolha || grupo.obrigatorio)) return false;
+        unit += opcao ? Number(opcao.preco) || 0 : 0;
+      }
+      item.adicionais.forEach((a) => { unit += a.preco; });
+      item.unit = unit;
+      item.nome = produto.nome;
+      return true;
+    });
+    if (JSON.stringify(estado.carrinho) !== antes) {
+      salvarCarrinho();
+      mostrarToast("O cardápio mudou: confira seu carrinho.");
+    }
+  }
+
+  async function atualizarLoja() {
+    try { await Loja.carregar(); } catch (erro) { return; }
+    conferirCarrinho();
+    const foco = document.activeElement;
+    if (estado.ficha || estado.rota === "dono" || (foco && foco.matches("input, textarea"))) return;
+    render();
+  }
+
   function alterarQtdCarrinho(uidItem, delta) {
     const item = estado.carrinho.find((i) => i.uid === uidItem);
     if (!item) return;
     const nova = item.qtd + delta;
-    if (nova < 1) return;
+    if (nova < 1 || nova > 50) return;
+    const produtoItem = produtoPorId(item.produtoId);
+    if (delta > 0 && produtoItem && !cabeNoEstoque(produtoItem, delta)) return;
     item.qtd = nova;
     salvarCarrinho();
     render();
@@ -866,12 +913,15 @@
     return linhas.join("\n");
   }
 
-  function enviarPedido() {
+  let enviando = false;
+  async function enviarPedido() {
+    if (enviando) return;
     const erros = {};
     const nome = estado.cliente.nome.trim();
     const telefoneDigitos = estado.cliente.telefone.replace(/\D/g, "");
     const subtotal = subtotalCarrinho();
 
+    if (Loja.modo === "fechado") erros.geral = "A loja está fechada no momento. Tente mais tarde.";
     if (!estado.carrinho.length) erros.geral = "Seu carrinho está vazio.";
     if (nome.length < 2) erros.nome = "Informe seu nome.";
     if (telefoneDigitos.length < 10) erros.telefone = "Informe um telefone válido com DDD.";
@@ -894,7 +944,48 @@
       return;
     }
 
-    const mensagem = montarMensagemPedido();
+    let mensagem = montarMensagemPedido();
+    let janela = null;
+    if (Loja.online) {
+      enviando = true;
+      janela = window.open("", "_blank"); // aberta no toque para o celular não bloquear
+      const botao = $("[data-acao='enviar-pedido']");
+      if (botao) { botao.disabled = true; botao.textContent = "Enviando..."; }
+      let problema = "";
+      try {
+        const c = estado.cliente;
+        const feito = await Loja.criarPedido({
+          cliente: nome,
+          telefone: telefoneDigitos,
+          modo: estado.modo,
+          endereco: estado.modo === "entrega" ? [c.endereco, c.bairro, c.referencia].map((x) => x.trim()).filter(Boolean).join(" — ") : "",
+          pagamento: { pix: "Pix", cartao: "Cartão na entrega", dinheiro: "Dinheiro" }[estado.pagamento] + (estado.pagamento === "dinheiro" && estado.trocoAtivo ? ` (troco para ${moeda(valorEmReais(estado.troco))})` : ""),
+          observacoes: estado.observacoes.trim(),
+          total: subtotal,
+          itens: estado.carrinho.map(({ produtoId, qtd, opcoes, adicionais, obs }) => ({ produtoId, qtd, opcoes, adicionais, obs }))
+        });
+        mensagem = mensagem.replace("*Novo pedido", `*Novo pedido #${feito.numero}`);
+      } catch (erro) {
+        const m = erro.message || "";
+        if (m.startsWith("ESGOTADO:")) problema = `${m.slice(9)} não tem essa quantidade em estoque.`;
+        else if (m === "PRECO" || m === "INDISPONIVEL") problema = "O cardápio mudou. Confira seu carrinho e envie de novo.";
+        else if (m === "LOJA_FECHADA") problema = "A loja está fechada no momento. Tente mais tarde.";
+        else if (m === "MUITOS") problema = "Muitos pedidos seguidos. Espere alguns minutos.";
+        /* banco fora do ar: o pedido segue só pelo WhatsApp */
+      }
+      enviando = false;
+      if (problema) {
+        if (janela) janela.close();
+        await Loja.carregar().catch(() => {});
+        conferirCarrinho();
+        estado.erros = { geral: problema };
+        render();
+        const alvo = $(".erro-geral");
+        if (alvo) alvo.scrollIntoView({ block: "center" });
+        else mostrarToast(problema);
+        return;
+      }
+    }
     const url = linkWhatsApp(mensagem);
     estado.confirmacao = { total: subtotal, nome, modo: estado.modo, url };
     estado.carrinho = [];
@@ -903,8 +994,10 @@
     estado.troco = "";
     estado.trocoAtivo = false;
     estado.erros = {};
-    window.open(url, "_blank", "noopener");
+    if (janela) { janela.opener = null; janela.location.href = url; }
+    else window.open(url, "_blank", "noopener");
     ir("confirmacao");
+    Loja.carregar().catch(() => {});
   }
 
   function vistaConfirmacao() {
@@ -1053,7 +1146,9 @@
       </div>
       <footer class="ficha-rodape">
         ${
-          consultar
+          Loja.esgotado(produto)
+            ? `<button class="btn btn-contorno btn-bloco" disabled>Esgotado</button>`
+            : consultar
             ? `<button class="btn btn-whats btn-bloco" data-acao="consultar-ficha">${icone("whatsapp")} Consultar no WhatsApp</button>`
             : `<div class="stepper">
                 <button data-acao="ficha-menos" aria-label="Diminuir quantidade" ${ficha.qtd <= 1 ? "disabled" : ""}>${icone("menos")}</button>
@@ -1097,6 +1192,7 @@
       consultarFicha();
       return;
     }
+    if (!cabeNoEstoque(produto, ficha.qtd)) return;
     const faltando = (produto.grupos || []).filter(
       (grupo) => grupo.obrigatorio && ficha.selecoes[grupo.id] == null
     );
@@ -1377,8 +1473,17 @@
     window.scrollTo(0, 0);
   });
 
+  window.CreMarie = {
+    esc, moeda, normalizar, valorEmReais, icone, render,
+    toast: mostrarToast,
+    rota: rotaDoHash,
+    linkTel: (t) => { const n = String(t).replace(/\D/g, ""); return `<a href="https://wa.me/${n.length > 11 ? n : "55" + n}" target="_blank" rel="noopener">${esc(mascaraTelefone(n))}</a>`; }
+  };
+
   /* ---------------- início ---------------- */
   render();
+  atualizarLoja();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizarLoja(); });
 
   if ("serviceWorker" in navigator) {
     const local = ["localhost", "127.0.0.1"].includes(location.hostname);

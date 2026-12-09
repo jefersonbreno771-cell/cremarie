@@ -2,7 +2,7 @@
    Estratégia: rede primeiro (cardápio sempre atualizado quando há internet)
    e cache como reserva para uso offline. */
 
-const CACHE = "cremarie-v3";
+const CACHE = "cremarie-v4";
 const ESSENCIAIS = [
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const ESSENCIAIS = [
   "./js/icones.js",
   "./js/arte.js",
   "./js/app.js",
+  "./js/loja.js",
+  "./js/dono.js",
   "./assets/capa.jpg",
   "./assets/cremarie-192.png",
   "./assets/cremarie-512.png",
@@ -37,10 +39,10 @@ self.addEventListener("activate", (evento) => {
 
 self.addEventListener("fetch", (evento) => {
   const requisicao = evento.request;
-  if (requisicao.method !== "GET") return;
+  if (requisicao.method !== "GET" || new URL(requisicao.url).hostname.endsWith(".supabase.co")) return;
 
   evento.respondWith(
-    fetch(requisicao)
+    fetch(requisicao, new URL(requisicao.url).origin === self.location.origin ? { cache: "no-cache" } : {})
       .then((resposta) => {
         if (resposta && resposta.ok && new URL(requisicao.url).origin === self.location.origin) {
           const copia = resposta.clone();
