@@ -1,6 +1,6 @@
-# CreMarie Caffè e Gastronomia
+# CreMarie Ice Cream
 
-Aplicativo de cardápio digital, pedidos e encomendas da CreMarie Caffè e Gastronomia, em Dourado/SP.
+Aplicativo de cardápio digital, pedidos e encomendas da CreMarie Ice Cream, em Dourado/SP.
 
 **Essência inesquecível. Sabores que falam por nós.**
 

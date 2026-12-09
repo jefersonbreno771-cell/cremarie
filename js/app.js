@@ -1,5 +1,5 @@
 /* =========================================================
-   CreMarie Caffè e Gastronomia
+   CreMarie Ice Cream
    Aplicativo de cardápio e pedidos.
    ========================================================= */
 (() => {
@@ -267,7 +267,7 @@
           <span class="selo-ponto" aria-hidden="true"></span>${esc(status.texto)}
         </span>
         <p class="hero-assinatura">${esc(CASA.assinatura)}</p>
-        <h1 class="hero-titulo">CreMarie <em>Caffè</em><br>e Gastronomia</h1>
+        <h1 class="hero-titulo">CreMarie<br><em>Ice Cream</em></h1>
         <p class="hero-bio">${esc(CASA.bio)}</p>
         <div class="avaliacao">
           ${estrelas()}
@@ -276,7 +276,7 @@
         </div>
         <div class="hero-botoes">
           <a class="btn btn-primario" href="#/cardapio">Ver cardápio</a>
-          <a class="btn btn-whats" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Caffè e Gastronomia.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
+          <a class="btn btn-whats" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Ice Cream.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
         </div>
       </div>
     </section>
@@ -318,7 +318,7 @@
       <div class="sobre-card">
         <p class="olho">Sobre a casa</p>
         <h2>Um cantinho em Dourado</h2>
-        <p>No centro de Dourado, na lateral da Prefeitura, a CreMarie Caffè e Gastronomia reúne cafés especiais, sorvetes cremosos, almoços de fim de semana, porções e lanches.</p>
+        <p>No centro de Dourado, na lateral da Prefeitura, a CreMarie Ice Cream reúne cafés especiais, sorvetes cremosos, almoços de fim de semana, porções e lanches.</p>
         <p class="citacao">“${esc(CASA.bio)}”</p>
         <div class="especialidades">
           <span>Sorvete cremoso</span>
@@ -369,7 +369,7 @@
     </section>
 
     <footer class="rodape">
-      <p>CreMarie Caffè e Gastronomia</p>
+      <p>CreMarie Ice Cream</p>
       <p>Dourado/SP · ${esc(CASA.assinatura)}</p>
     </footer>`;
   }
@@ -534,7 +534,7 @@
     if (data) linhas.push(`Data: ${formatarData(data)}`);
     if (quantidade) linhas.push(`Quantidade: ${quantidade}`);
     if (detalhes) linhas.push(`Detalhes: ${detalhes}`);
-    let mensagem = "Olá! Gostaria de consultar sobre mini salgados sob encomenda na CreMarie Caffè e Gastronomia.";
+    let mensagem = "Olá! Gostaria de consultar sobre mini salgados sob encomenda na CreMarie Ice Cream.";
     if (linhas.length) mensagem += `\n${linhas.join("\n")}`;
     abrirWhatsApp(mensagem);
   }
@@ -552,7 +552,7 @@
 
     <div class="sobre-card contato-sobre">
       <p class="olho">Sobre a casa</p>
-      <h2>CreMarie Caffè e Gastronomia</h2>
+      <h2>CreMarie Ice Cream</h2>
       <p>${esc(CASA.bio)} Cafés especiais, sorvetes cremosos, almoços de fim de semana, porções e lanches, em Dourado/SP.</p>
       <div class="avaliacao">
         ${estrelas()}
@@ -602,7 +602,7 @@
     </section>
 
     <footer class="rodape">
-      <p>CreMarie Caffè e Gastronomia</p>
+      <p>CreMarie Ice Cream</p>
       <p>Dourado/SP · ${esc(CASA.assinatura)}</p>
     </footer>`;
   }
@@ -833,7 +833,7 @@
 
   function montarMensagemPedido() {
     const linhas = [];
-    linhas.push("*Novo pedido — CreMarie Caffè e Gastronomia*");
+    linhas.push("*Novo pedido — CreMarie Ice Cream*");
     linhas.push(`*Cliente:* ${estado.cliente.nome.trim()} / *Telefone:* ${estado.cliente.telefone.trim()}`);
     linhas.push("*Itens do pedido*");
     estado.carrinho.forEach((item, indice) => {
@@ -1156,8 +1156,8 @@
     const detalhe = escolhas.length ? ` (${escolhas.join(" · ")})` : "";
     const mensagem =
       produto.preco == null
-        ? `Olá! Gostaria de consultar o valor de ${produto.nome}${detalhe} na CreMarie Caffè e Gastronomia.`
-        : `Olá! Gostaria de fazer um pedido de ${produto.nome}${detalhe} na CreMarie Caffè e Gastronomia.`;
+        ? `Olá! Gostaria de consultar o valor de ${produto.nome}${detalhe} na CreMarie Ice Cream.`
+        : `Olá! Gostaria de fazer um pedido de ${produto.nome}${detalhe} na CreMarie Ice Cream.`;
     abrirWhatsApp(mensagem);
   }
 

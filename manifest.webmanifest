@@ -1,7 +1,7 @@
 {
-  "name": "CreMarie Caffè e Gastronomia",
+  "name": "CreMarie Ice Cream",
   "short_name": "CreMarie",
-  "description": "Cardápio digital e pedidos da CreMarie Caffè e Gastronomia, em Dourado/SP.",
+  "description": "Cardápio digital e pedidos da CreMarie Ice Cream, em Dourado/SP.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",

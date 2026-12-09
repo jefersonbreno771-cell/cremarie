@@ -1,12 +1,12 @@
 /* =========================================================
-   CreMarie Caffè e Gastronomia
+   CreMarie Ice Cream
    Dados da casa e cardápio.
    Para atualizar o cardápio, edite apenas este arquivo.
    ========================================================= */
 
 const CASA = {
-  nome: "CreMarie Caffè e Gastronomia",
-  assinatura: "Experiência Gastronômica",
+  nome: "CreMarie Ice Cream",
+  assinatura: "Ice Cream • Delivery",
   bio: "Essência inesquecível. Sabores que falam por nós.",
   endereco: "Rua Santos Dumont, 397",
   complemento: "Centro, Dourado/SP",
