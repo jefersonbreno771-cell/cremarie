@@ -31,6 +31,7 @@ js/arte.js            ilustrações em SVG
 js/icones.js          ícones em SVG
 js/app.js             telas, carrinho, pedido e encomendas
 assets/               logo e ícones do app
+assets/fonts/         fontes Gloock e Nunito (licença SIL OFL), guardadas no app para funcionar offline
 manifest.webmanifest  dados de instalação (PWA)
 sw.js                 cache para uso offline
 ```
@@ -46,7 +47,15 @@ Tudo fica em `js/data.js`.
 - **Categorias:** edite `CATEGORIAS` para mudar nomes ou ordem.
 - **Destaques da home:** edite `DESTAQUES` com os `id` dos itens.
 
+### Estoque
+
+O controle de estoque fica na Área do Proprietário (link no rodapé da home). Com `ESTOQUE_ALERTA` unidades ou menos (padrão: 5, em `js/data.js`), o cliente vê "Últimas X unidades" no item e o painel do dono mostra o alerta de reposição.
+
 ### Fotos
+
+O jeito mais fácil: na Área do Proprietário, aba **Cardápio** → **Editar** no item → **Foto**. A foto é reduzida e enviada sozinha.
+
+Pelo código também dá:
 
 O app já vem com ilustrações autorais (nada quebra). Quando a casa tiver fotos, basta acrescentar o caminho:
 

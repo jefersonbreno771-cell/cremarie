@@ -176,6 +176,29 @@
     if (temVariacaoDePreco(produto)) return `a partir de ${moeda(menorPreco(produto))}`;
     return moeda(produto.preco);
   }
+  /* Avisa o cliente quando o item está acabando (o esgotado já aparece no preço). */
+  function seloEstoque(produto) {
+    const n = produto.estoque;
+    if (n == null || n <= 0 || n > ESTOQUE_ALERTA) return "";
+    return `<span class="selo-estoque">${n === 1 ? "Última unidade" : `Últimas ${n} unidades`}</span>`;
+  }
+  /* Faixa de sorvete escorrendo, nas três cores da casquinha do logo. */
+  function calda() {
+    const faixa = (y, gotas) => {
+      let d = `M400 0V${y}`;
+      gotas.slice().sort((a, b) => b[0] - a[0]).forEach(([x, len, w]) => {
+        const r = w * 0.8, base = y + len - r;
+        d += `L${x + w} ${y}C${x + w * 0.5} ${y + len * 0.3} ${x + r} ${base - r * 0.6} ${x + r} ${base}`
+          + `A${r} ${r} 0 0 1 ${x - r} ${base}C${x - r} ${base - r * 0.6} ${x - w * 0.5} ${y + len * 0.3} ${x - w} ${y}`;
+      });
+      return `${d}L0 ${y}V0Z`;
+    };
+    return `<svg class="calda" viewBox="0 0 400 74" aria-hidden="true" focusable="false">
+      <path fill="#6aa5dc" d="${faixa(24, [[58, 46, 9], [182, 30, 7], [300, 50, 10], [372, 22, 6]])}"/>
+      <path fill="#fff8f0" d="${faixa(15, [[26, 20, 6], [120, 34, 8], [240, 18, 6], [338, 28, 7]])}"/>
+      <path fill="#f4a6c2" d="${faixa(7, [[86, 26, 7], [206, 40, 9], [270, 14, 5], [392, 18, 6]])}"/>
+    </svg>`;
+  }
 
   /* ---------------- avisos ---------------- */
   let __toastTimer = null;
@@ -264,13 +287,12 @@
     const destaques = DESTAQUES.map((id) => produtoPorId(id)).filter(Boolean);
     return `
     <section class="hero">
-      <div class="hero-arte">${CASA.fotoCapa ? `<img class="midia-foto" src="${esc(CASA.fotoCapa)}" alt="Logo CreMarie">` : arteHero()}</div>
+      <h1 class="sr-only">CreMarie Ice Cream</h1>
+      <div class="hero-arte">${CASA.fotoCapa ? `<img class="midia-foto" src="${esc(CASA.fotoCapa)}" alt="CreMarie Ice Cream · Delivery">` : arteHero()}</div>
       <div class="hero-conteudo">
         <span class="selo ${status.aberto ? "selo-aberto" : "selo-fechado"}">
           <span class="selo-ponto" aria-hidden="true"></span>${esc(status.texto)}
         </span>
-        <p class="hero-assinatura">${esc(CASA.assinatura)}</p>
-        <h1 class="hero-titulo">CreMarie<br><em>Ice Cream</em></h1>
         <p class="hero-bio">${esc(CASA.bio)}</p>
         <div class="avaliacao">
           ${estrelas()}
@@ -282,9 +304,10 @@
           <a class="btn btn-whats" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Ice Cream.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
         </div>
       </div>
+      ${calda()}
     </section>
 
-    <section class="secao">
+    <section class="secao secao-destaques">
       <div class="secao-topo">
         <h2>Destaques da casa</h2>
         <a class="link-seta" href="#/cardapio">Ver tudo ${icone("seta")}</a>
@@ -297,8 +320,8 @@
               <span class="destaque-info">
                 <span class="destaque-nome">${esc(produto.nome)}</span>
                 <span class="destaque-preco">${Loja.esgotado(produto) ? "Esgotado" : rotuloPreco(produto)}</span>
+                ${seloEstoque(produto)}
               </span>
-              <span class="destaque-seta">${icone("seta")}</span>
             </button>`
           )
           .join("")}
@@ -306,7 +329,7 @@
     </section>
 
     <section class="secao">
-      <div class="secao-topo"><h2>Explore o cardápio</h2></div>
+      <div class="secao-topo"><h2>O que vai ser hoje?</h2></div>
       <div class="categorias-grade">
         ${CATEGORIAS.map(
           (categoria, indice) => `<button class="categoria-card" data-acao="ver-categoria" data-cat="${categoria.id}">
@@ -430,6 +453,7 @@
       <div class="item-corpo">
         <h3 class="item-nome">${esc(produto.nome)}</h3>
         <p class="item-desc">${esc(produto.desc)}</p>
+        ${seloEstoque(produto)}
         <div class="item-rodape">
           <span class="item-preco ${consultar ? "consultar" : ""}">${Loja.esgotado(produto) ? "Esgotado" : rotuloPreco(produto)}</span>
           <span class="item-mais">${consultar ? icone("whatsapp") : icone("mais")}</span>
@@ -1136,6 +1160,7 @@
         <h2 class="ficha-titulo" id="ficha-titulo">${esc(produto.nome)}</h2>
         <p class="ficha-desc">${esc(produto.detalhes || produto.desc)}</p>
         <p class="ficha-preco ${consultar ? "consultar" : ""}" id="ficha-preco">${consultar ? esc(produto.nota || "Consultar") : moeda(unitario)}</p>
+        ${seloEstoque(produto)}
         ${grupos}
         ${adicionais}
         <label class="campo ficha-obs">

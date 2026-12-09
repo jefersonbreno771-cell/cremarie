@@ -4,7 +4,7 @@ const Dono = (() => {
   const { esc, moeda, toast, icone } = C;
   const STATUS = { recebido: "Recebido", preparo: "Em preparo", caminho: "A caminho", entregue: "Entregue", cancelado: "Cancelado" };
   const PROX = { recebido: "preparo", preparo: "caminho", caminho: "entregue" };
-  let d = null, aba = "painel", busca = "", erro = "", carregando = false, editando = null, hist = null, cancelar = null, remover = false;
+  let d = null, aba = "painel", busca = "", erro = "", carregando = false, editando = null, hist = null, cancelar = null, remover = false, soAlerta = false;
 
   const dia = (data) => new Date(data).toLocaleDateString("en-CA", { timeZone: CASA.fuso });
   const hora = (data) => new Date(data).toLocaleString("pt-BR", { timeZone: CASA.fuso, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -59,25 +59,40 @@ const Dono = (() => {
       ${erro ? `<p class="msg-erro">${esc(erro)}</p>` : ""}
       <button class="btn btn-primario btn-bloco">Entrar</button></form>`;
   }
+  /* itens visíveis no cardápio com estoque controlado e na faixa de alerta (inclui esgotados) */
+  const emAlerta = () => d.produtos.filter((p) => p.ativo && p.estoque != null && p.estoque <= ESTOQUE_ALERTA)
+    .sort((a, b) => a.estoque - b.estoque);
+  function alerta() {
+    const l = emAlerta();
+    if (!l.length) return "";
+    const zerados = l.filter((p) => p.estoque <= 0).length;
+    const titulo = zerados ? `${zerados} ${zerados === 1 ? "item esgotou" : "itens esgotaram"}${l.length > zerados ? ` e ${l.length - zerados} ${l.length - zerados === 1 ? "está acabando" : "estão acabando"}` : ""}`
+      : `${l.length} ${l.length === 1 ? "item está acabando" : "itens estão acabando"}`;
+    return `<section class="alerta-estoque" role="status"><h2>${icone("sino")}${titulo}</h2>
+      <ul>${l.slice(0, 6).map((p) => `<li class="${p.estoque <= 0 ? "zero" : ""}"><span>${esc(p.nome)}</span><strong>${p.estoque <= 0 ? "Esgotado" : `Restam ${p.estoque}`}</strong></li>`).join("")}</ul>
+      ${l.length > 6 ? `<p class="mini">E mais ${l.length - 6}.</p>` : ""}
+      <button class="btn btn-primario btn-bloco" data-dono="so-alerta">${soAlerta ? "Mostrar todo o estoque" : "Repor agora"}</button></section>`;
+  }
   function painel() {
     const hoje = d.pedidos.filter((p) => dia(p.criado_em) === dia(Date.now()) && p.status !== "cancelado");
-    const baixos = d.produtos.filter((p) => p.ativo && p.estoque != null && p.estoque < 5);
+    const baixos = emAlerta();
     const vendas = {};
     d.pedidos.filter((p) => p.status !== "cancelado").forEach((p) => p.itens.forEach((i) => { vendas[i.nome] = (vendas[i.nome] || 0) + i.qtd; }));
     const top = Object.entries(vendas).sort((a, b) => b[1] - a[1]).slice(0, 5);
     const m = (v, r) => `<button class="chip ${d.modo === v ? "ativo" : ""}" data-dono="modo" data-v="${v}">${r}</button>`;
-    return `<section class="bloco"><h2 class="bloco-titulo">Loja</h2><div class="chips">${m("auto", "Seguir horário")}${m("aberto", "Aberta")}${m("fechado", "Fechada")}</div></section>
-      <div class="dono-nums"><div class="bloco"><strong>${hoje.length}</strong><span>pedidos hoje</span></div><div class="bloco"><strong>${moeda(hoje.reduce((s, p) => s + Number(p.total), 0))}</strong><span>faturamento hoje</span></div><div class="bloco"><strong>${baixos.length}</strong><span>estoque baixo</span></div></div>
+    return `${alerta()}<section class="bloco"><h2 class="bloco-titulo">Loja</h2><div class="chips">${m("auto", "Seguir horário")}${m("aberto", "Aberta")}${m("fechado", "Fechada")}</div></section>
+      <div class="dono-nums"><div class="bloco"><strong>${hoje.length}</strong><span>pedidos hoje</span></div><div class="bloco"><strong>${moeda(hoje.reduce((s, p) => s + Number(p.total), 0))}</strong><span>faturamento hoje</span></div><div class="bloco"><strong>${baixos.length}</strong><span>para repor</span></div></div>
       <section class="bloco"><h2 class="bloco-titulo">Mais vendidos <small>(30 dias)</small></h2>${top.length ? top.map(([n, q]) => `<div class="resumo-linha"><span>${esc(n)}</span><strong>${q}</strong></div>`).join("") : `<p class="mini">Ainda não há vendas.</p>`}</section>
       ${estoque()}`;
   }
-  const filtrados = () => d.produtos.filter((p) => C.normalizar(p.nome).includes(C.normalizar(busca)));
+  const filtrados = () => d.produtos.filter((p) => C.normalizar(p.nome).includes(C.normalizar(busca))
+    && (!soAlerta || aba !== "painel" || (p.estoque != null && p.estoque <= ESTOQUE_ALERTA)));
   const campoBusca = () => `<div class="busca">${icone("busca")}<input data-dono-busca type="search" placeholder="Buscar item..." value="${esc(busca)}"></div>`;
-  const estoque = () => `<h2 class="dono-h2">Estoque</h2>${campoBusca()}<p class="mini">“Sem controle” vende sempre. Digite uma quantidade para controlar; deixe vazio para desligar.</p><div id="dono-lista">${listaEstoque()}</div>`;
+  const estoque = () => `<h2 class="dono-h2" id="dono-estoque">${soAlerta ? "Itens para repor" : "Estoque"}</h2>${campoBusca()}<p class="mini">“Sem controle” vende sempre. Digite uma quantidade para controlar; deixe vazio para desligar.</p><div id="dono-lista">${listaEstoque()}</div>`;
   function listaEstoque() {
     return filtrados().map((p) => {
       const n = p.estoque;
-      const s = n == null ? ["", "Sem controle"] : n <= 0 ? ["zero", "Esgotado"] : n < 5 ? ["baixo", "Estoque baixo"] : ["", "Em estoque"];
+      const s = n == null ? ["", "Sem controle"] : n <= 0 ? ["zero", "Esgotado"] : n <= ESTOQUE_ALERTA ? ["baixo", `Acabando · restam ${n}`] : ["", "Em estoque"];
       return `<div class="bloco dono-item ${s[0]}"><div><strong>${esc(p.nome)}</strong><span class="dono-tag">${s[1]}${p.ativo ? "" : " · oculto"}</span></div>
         <div class="dono-linha"><button class="btn-mini" data-dono="delta" data-id="${p.id}" data-v="-1" aria-label="Tirar 1" ${n ? "" : "disabled"}>−</button>
         <input class="dono-qtd" data-dono-qtd="${p.id}" inputmode="numeric" value="${n == null ? "" : n}" placeholder="—" aria-label="Quantidade de ${esc(p.nome)}">
@@ -127,8 +142,9 @@ const Dono = (() => {
     }
     const abas = { painel: "Painel", pedidos: "Pedidos", cardapio: "Cardápio", conta: "Conta" };
     const corpo = editando ? formulario() : { painel, pedidos, cardapio, conta }[aba]();
+    const nAlerta = emAlerta().length;
     return `${topo(editando ? (editando.id ? "Editar item" : "Novo item") : abas[aba])}
-      <div class="chips">${Object.entries(abas).map(([k, r]) => `<button class="chip ${k === aba ? "ativo" : ""}" data-dono="aba" data-v="${k}">${r}</button>`).join("")}<button class="chip" data-dono="recarregar">Atualizar</button></div>${corpo}`;
+      <div class="chips">${Object.entries(abas).map(([k, r]) => `<button class="chip ${k === aba ? "ativo" : ""}" data-dono="aba" data-v="${k}">${r}${k === "painel" && nAlerta ? ` <span class="chip-alerta" aria-label="${nAlerta} para repor">${nAlerta}</span>` : ""}</button>`).join("")}<button class="chip" data-dono="recarregar">Atualizar</button></div>${corpo}`;
   }
 
   /* ---- ações ---- */
@@ -147,7 +163,13 @@ const Dono = (() => {
     const { id, v } = b.dataset;
     const item = d && id && d.produtos.find((p) => p.id === id);
     switch (b.dataset.dono) {
-      case "aba": aba = v; editando = null; busca = ""; hist = null; pintar(); break;
+      case "aba": aba = v; editando = null; busca = ""; hist = null; soAlerta = false; pintar(); break;
+      case "so-alerta": {
+        soAlerta = !soAlerta; busca = ""; pintar();
+        const alvo = document.getElementById(soAlerta ? "dono-estoque" : "app");
+        if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+        break;
+      }
       case "recarregar": erro = ""; carregar(); break;
       case "modo": fazer(() => Loja.privado("/rest/v1/loja?id=eq.1", { metodo: "PATCH", corpo: { modo: v } }), "Loja atualizada."); break;
       case "delta": b.disabled = true; fazer(() => Loja.rpc("ajustar_estoque", { p_id: id, p_delta: Number(v) })); break;

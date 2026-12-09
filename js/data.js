@@ -605,3 +605,7 @@ const PRODUTOS = [
 
 /* Itens em destaque na tela inicial */
 const DESTAQUES = ["almoco-especial", "combo-especial", "milk-shake"];
+
+/* Estoque: com esta quantidade ou menos, o item aparece como "acabando"
+   para o cliente e entra no alerta da Área do Proprietário. */
+const ESTOQUE_ALERTA = 5;
