@@ -22,7 +22,8 @@ const CASA = {
   avaliacoes: 11,
   fotoCapa: "assets/capa.jpg",
   /* foto grande da home; troque por uma foto real da casa quando tiver */
-  fotoHero: "assets/fotos/taca-da-casa.webp",
+  fotoHero: "assets/fotos/hero-milk-shakes.webp",
+  fotoHeroAlt: "Copos de milk shake coloridos no balcão da CreMarie",
   fotoSorvete: "assets/fotos/casquinha.webp",
   fuso: "America/Sao_Paulo",
   mapa: "https://www.google.com/maps/search/?api=1&query=Rua+Santos+Dumont%2C+397%2C+Centro%2C+Dourado%2C+SP"
@@ -41,16 +42,16 @@ const HORARIOS = {
 
 const CATEGORIAS = [
   { id: "almoco", nome: "Almoço", arte: "almoco" },
-  { id: "cafe", nome: "Café", arte: "cafe" },
-  { id: "cappuccino", nome: "Cappuccino", arte: "cappuccino" },
-  { id: "chocolates", nome: "Chocolates", arte: "chocolate" },
-  { id: "vitaminas", nome: "Vitaminas, Sodas, Chás e Sucos", arte: "suco" },
-  { id: "milkshake", nome: "Milk Shake", arte: "milkshake" },
-  { id: "frappuccino", nome: "Frappuccino", arte: "frappuccino" },
+  { id: "cafe", nome: "Café", arte: "cafe" , foto: "assets/fotos/cat-cafe.webp" },
+  { id: "cappuccino", nome: "Cappuccino", arte: "cappuccino" , foto: "assets/fotos/cat-cappuccino.webp" },
+  { id: "chocolates", nome: "Chocolates", arte: "chocolate" , foto: "assets/fotos/cat-chocolates.webp" },
+  { id: "vitaminas", nome: "Vitaminas, Sodas, Chás e Sucos", arte: "suco" , foto: "assets/fotos/cat-vitaminas.webp" },
+  { id: "milkshake", nome: "Milk Shake", arte: "milkshake" , foto: "assets/fotos/cat-milkshake.webp" },
+  { id: "frappuccino", nome: "Frappuccino", arte: "frappuccino" , foto: "assets/fotos/cat-frappuccino.webp" },
   { id: "bebidas", nome: "Bebidas", arte: "bebida" },
-  { id: "sorvetes", nome: "Sorvetes", arte: "sorvete" },
-  { id: "bolos", nome: "Bolos, Pães e Omeletes", arte: "bolos" },
-  { id: "lanches", nome: "Lanches e Combos", arte: "lanche" }
+  { id: "sorvetes", nome: "Sorvetes", arte: "sorvete" , foto: "assets/fotos/cat-sorvetes.webp" },
+  { id: "bolos", nome: "Bolos, Pães e Omeletes", arte: "bolos" , foto: "assets/fotos/cat-bolos.webp" },
+  { id: "lanches", nome: "Lanches e Combos", arte: "lanche" , foto: "assets/fotos/cat-lanches.webp" }
 ];
 
 const ADICIONAIS = [
@@ -133,6 +134,7 @@ const PRODUTOS = [
   },
   {
     id: "expresso",
+    foto: "assets/fotos/expresso.webp",
     cat: "cafe",
     nome: "Expresso",
     preco: 5,
@@ -191,6 +193,7 @@ const PRODUTOS = [
   /* ---------------- CAPPUCCINO ---------------- */
   {
     id: "cappuccino",
+    foto: "assets/fotos/cappuccino.webp",
     cat: "cappuccino",
     nome: "Cappuccino",
     preco: 14,
@@ -236,6 +239,7 @@ const PRODUTOS = [
   /* ---------------- CHOCOLATES ---------------- */
   {
     id: "chocolate-quente",
+    foto: "assets/fotos/chocolate-quente.webp",
     cat: "chocolates",
     nome: "Chocolate Quente",
     preco: 12,
@@ -264,6 +268,7 @@ const PRODUTOS = [
   },
   {
     id: "chocolate-cremoso",
+    foto: "assets/fotos/chocolate-cremoso.webp",
     cat: "chocolates",
     nome: "Chocolate Cremoso",
     preco: 14,
@@ -287,6 +292,7 @@ const PRODUTOS = [
   },
   {
     id: "soda-italiana",
+    foto: "assets/fotos/soda-italiana.webp",
     cat: "vitaminas",
     nome: "Soda Italiana",
     preco: 14,
@@ -347,6 +353,7 @@ const PRODUTOS = [
   /* ---------------- MILK SHAKE ---------------- */
   {
     id: "milk-shake",
+    foto: "assets/fotos/milk-shake.webp",
     cat: "milkshake",
     nome: "Milk Shake",
     preco: 13,
@@ -388,6 +395,7 @@ const PRODUTOS = [
   /* ---------------- FRAPPUCCINO ---------------- */
   {
     id: "frappuccino",
+    foto: "assets/fotos/frappuccino.webp",
     cat: "frappuccino",
     nome: "Frappuccino",
     preco: 18,
@@ -451,6 +459,7 @@ const PRODUTOS = [
   /* ---------------- SORVETES ---------------- */
   {
     id: "casquinha",
+    foto: "assets/fotos/casquinha.webp",
     cat: "sorvetes",
     nome: "Casquinha",
     preco: 5,
@@ -458,6 +467,7 @@ const PRODUTOS = [
   },
   {
     id: "casquinha-recheada",
+    foto: "assets/fotos/casquinha-recheada.webp",
     cat: "sorvetes",
     nome: "Casquinha Recheada",
     preco: 10,
@@ -474,6 +484,7 @@ const PRODUTOS = [
   },
   {
     id: "cascao",
+    foto: "assets/fotos/cascao.webp",
     cat: "sorvetes",
     nome: "Cascão",
     preco: 8,
@@ -508,6 +519,7 @@ const PRODUTOS = [
   /* ---------------- BOLOS, PÃES E OMELETES ---------------- */
   {
     id: "bolo-simples",
+    foto: "assets/fotos/bolo-simples.webp",
     cat: "bolos",
     nome: "Bolo Simples",
     preco: 6,
@@ -515,6 +527,7 @@ const PRODUTOS = [
   },
   {
     id: "pao-chapa-manteiga",
+    foto: "assets/fotos/pao-chapa-manteiga.webp",
     cat: "bolos",
     nome: "Pão na Chapa com Manteiga",
     preco: 8,
@@ -529,6 +542,7 @@ const PRODUTOS = [
   },
   {
     id: "pao-de-queijo",
+    foto: "assets/fotos/pao-de-queijo.webp",
     cat: "bolos",
     nome: "Pão de Queijo",
     preco: 8,
@@ -543,6 +557,7 @@ const PRODUTOS = [
   },
   {
     id: "pao-de-queijo-nutella",
+    foto: "assets/fotos/pao-de-queijo-nutella.webp",
     cat: "bolos",
     nome: "Pão de Queijo com Nutella",
     preco: 12,
@@ -566,6 +581,7 @@ const PRODUTOS = [
   /* ---------------- LANCHES E COMBOS ---------------- */
   {
     id: "combo-especial",
+    foto: "assets/fotos/combo-especial.webp",
     cat: "lanches",
     nome: "Combo Especial",
     preco: 50,
@@ -575,6 +591,7 @@ const PRODUTOS = [
   },
   {
     id: "misto-quente",
+    foto: "assets/fotos/misto-quente.webp",
     cat: "lanches",
     nome: "Misto Quente",
     preco: 15,
@@ -607,7 +624,7 @@ const PRODUTOS = [
 ];
 
 /* Itens em destaque na tela inicial */
-const DESTAQUES = ["almoco-especial", "combo-especial", "milk-shake"];
+const DESTAQUES = ["combo-especial", "milk-shake", "casquinha-recheada", "cappuccino"];
 
 /* Estoque: com esta quantidade ou menos, o item aparece como "acabando"
    para o cliente e entra no alerta da Área do Proprietário. */

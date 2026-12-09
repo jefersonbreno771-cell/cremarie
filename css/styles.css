@@ -2619,3 +2619,22 @@ a { color: var(--mirtilo); }
   .faixa-status.aberto .faixa-ponto { animation: none; }
 }
 .topbar-dono span { font-size: 8.5px; letter-spacing: 0.18em; }
+
+/* fotos das categorias */
+.linha-categoria.com-foto { grid-template-columns: 52px 1fr auto 20px; padding-block: 10px; }
+.linha-categoria .linha-foto { width: 52px; height: 52px; object-fit: cover; }
+.grupo-foto { margin: 0 0 14px; border-top: 2px solid var(--tinta); }
+.grupo-foto img { display: block; width: 100%; height: clamp(150px, 42vw, 220px); object-fit: cover; }
+.grupo-menu:first-child .grupo-foto { margin-top: 0; }
+
+/* picolés caindo no topo da home */
+.hero { position: relative; overflow: hidden; }
+.hero > :not(.chuva-picoles) { position: relative; z-index: 1; }
+.chuva-picoles { position: absolute; left: 0; right: 0; top: 0; height: 420px; z-index: 0; pointer-events: none; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.picole { position: absolute; top: -50px; display: block; opacity: 0.55; animation: cair linear infinite; will-change: transform; }
+.picole svg { display: block; width: 100%; height: auto; }
+@keyframes cair {
+  from { transform: translateY(0) rotate(calc(var(--giro) * -1)); }
+  to { transform: translateY(480px) rotate(var(--giro)); }
+}
+@media (prefers-reduced-motion: reduce) { .chuva-picoles { display: none; } }

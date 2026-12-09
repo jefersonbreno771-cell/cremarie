@@ -296,6 +296,7 @@
     const n2 = (n) => String(n).padStart(2, "0");
     return `
     <section class="hero">
+      ${chuvaDePicoles()}
       <h1 class="hero-titulo">Sorvete,<br><span class="vazado">café e</span><br>almoço<span class="ponto-rosa">.</span></h1>
       <div class="hero-sub">
         <p>${esc(CASA.bio)} No centro de Dourado, ${esc(CASA.referencia)}.</p>
@@ -305,7 +306,7 @@
           <span>${CASA.avaliacoes} avaliações</span>
         </div>
       </div>
-      ${CASA.fotoHero ? `<figure class="hero-foto"><img src="${esc(CASA.fotoHero)}" alt="Taça de sorvete com calda de chocolate e chantilly" fetchpriority="high"></figure>` : ""}
+      ${CASA.fotoHero ? `<figure class="hero-foto"><img src="${esc(CASA.fotoHero)}" alt="${esc(CASA.fotoHeroAlt || "")}" fetchpriority="high"></figure>` : ""}
       <div class="hero-acoes">
         <a class="acao-rosa" href="#/cardapio">Ver cardápio</a>
         <a class="acao-azul" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Ice Cream.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
@@ -345,8 +346,8 @@
       <div class="tabela">
         ${CATEGORIAS.map((categoria, i) => {
           const qtd = PRODUTOS.filter((p) => p.cat === categoria.id).length;
-          return `<button class="linha-categoria" data-acao="ver-categoria" data-cat="${categoria.id}">
-            <span class="linha-num mono">${n2(i + 1)}</span>
+          return `<button class="linha-categoria ${categoria.foto ? "com-foto" : ""}" data-acao="ver-categoria" data-cat="${categoria.id}">
+            ${categoria.foto ? `<img class="linha-foto" src="${esc(categoria.foto)}" alt="" loading="lazy">` : `<span class="linha-num mono">${n2(i + 1)}</span>`}
             <span class="linha-nome">${esc(categoria.nome)}</span>
             <span class="linha-qtd">${qtd} ${qtd === 1 ? "item" : "itens"}</span>
             <span class="linha-seta" aria-hidden="true">${icone("seta")}</span>
@@ -391,6 +392,23 @@
       </dl>
       <p class="rodape-nota">${esc(CASA.nome)} · Dourado/SP · <a class="link-dono" href="#/dono">Área do Proprietário</a></p>
     </footer>`;
+  }
+
+  /* Picolés pequenos caindo atrás do título da home (some com "reduzir movimento"). */
+  function chuvaDePicoles() {
+    const cores = [["#f4659a", "#ff9fc3"], ["#5b9bd5", "#9cc5ec"], ["#f7f4ee", "#ffffff"], ["#7a4a2e", "#a0663f"]];
+    const picoles = Array.from({ length: 14 }, (_, i) => {
+      const [cor, brilho] = cores[i % cores.length];
+      const x = (i * 37 + 11) % 100;
+      const tam = 12 + ((i * 7) % 3) * 4;
+      const dur = 7 + ((i * 5) % 6);
+      const atraso = -((i * 1.7) % dur).toFixed(1);
+      const giro = ((i % 2 ? 1 : -1) * (10 + (i * 13) % 25));
+      return `<span class="picole" style="left:${x}%;width:${tam}px;animation-duration:${dur}s;animation-delay:${atraso}s;--giro:${giro}deg">
+        <svg viewBox="0 0 20 40" aria-hidden="true"><rect x="8.5" y="24" width="3" height="15" rx="1.5" fill="#d9b48a"/><path d="M2 9a8 8 0 0 1 16 0v15a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="${cor}"/><path d="M5 8a4 4 0 0 1 3-4" stroke="${brilho}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </span>`;
+    }).join("");
+    return `<div class="chuva-picoles" aria-hidden="true">${picoles}</div>`;
   }
 
   function estrelas() {
@@ -471,6 +489,7 @@
       .filter((grupo) => grupo.itens.length)
       .map(
         ({ categoria, itens }) => `<section class="grupo-menu">
+          ${categoria.foto && estado.filtroCategoria === "todas" && !estado.busca.trim() ? `<div class="grupo-foto"><img src="${esc(categoria.foto)}" alt="" loading="lazy"></div>` : ""}
           <h2 class="grupo-titulo"><span class="sec-num mono">${String(CATEGORIAS.indexOf(categoria) + 1).padStart(2, "0")}</span><span>${esc(categoria.nome)}</span><i class="regua" aria-hidden="true"></i><small class="mono">${itens.length}</small></h2>
           <div class="itens-lista">${itens.map(cardProduto).join("")}</div>
         </section>`
