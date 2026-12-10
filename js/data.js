@@ -8,8 +8,8 @@ const CASA = {
   nome: "CreMarie Caffè e Gastronomia",
   assinatura: "Caffè e Gastronomia • Delivery",
   bio: "Essência inesquecível. Sabores que falam por nós.",
-  endereco: "Rua Santos Dumont, 397",
-  complemento: "Centro, Dourado/SP",
+  endereco: "Rua Santos Dumont, 401",
+  complemento: "Centro, Dourado/SP · CEP 13590-009",
   referencia: "na lateral da Prefeitura",
   whatsapp: "5516997540121",
   whatsappExibicao: "(16) 99754-0121",
@@ -26,7 +26,7 @@ const CASA = {
   fotoHeroAlt: "Copos de milk shake coloridos no balcão da CreMarie",
   fotoSorvete: "assets/fotos/casquinha.webp",
   fuso: "America/Sao_Paulo",
-  mapa: "https://www.google.com/maps/search/?api=1&query=Rua+Santos+Dumont%2C+397%2C+Centro%2C+Dourado%2C+SP"
+  mapa: "https://www.google.com/maps/search/?api=1&query=Rua+Santos+Dumont%2C+401%2C+Centro%2C+Dourado%2C+SP%2C+13590-009"
 };
 
 /* 0 = domingo ... 6 = sábado */
@@ -695,6 +695,17 @@ const PRODUTOS = [
     nota: "Consulte o valor",
     desc: "Consulte as opções do dia. Acompanha batata."
   }
+];
+
+/* Correções do cardápio para quem já tem os itens salvos no banco.
+   Cada uma só é aplicada se o item ainda estiver com o valor antigo,
+   então nunca desfaz uma mudança feita pelo dono na Área do Proprietário. */
+const CORRECOES = [
+  { id: "machiato", campo: "preco", de: 9, para: 8 },
+  { id: "milk-shake", campo: "preco", de: 13, para: 12 },
+  { id: "milk-shake", campo: "grupos" },
+  { id: "cascao", campo: "grupos" },
+  { id: "almoco-especial", campo: "foto", de: null }
 ];
 
 /* Itens em destaque na tela inicial */

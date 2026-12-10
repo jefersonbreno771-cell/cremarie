@@ -20,6 +20,31 @@ const Dono = (() => {
     if (e.status === 401) { Loja.sair(); d = null; }
     return m;
   }
+  /* Leva para o banco os itens novos do cardápio (js/data.js) e as CORRECOES.
+     Não mexe em estoque, preço ou foto que o dono já tenha alterado. */
+  async function sincronizar(produtos) {
+    let mudou = false;
+    const noBanco = new Map(produtos.map((p) => [p.id, p]));
+    const novos = Loja.PADRAO.map((p, i) => [p, i]).filter(([p]) => !noBanco.has(p.id)).map(([p, i]) => Loja.paraBanco(p, i));
+    if (novos.length) {
+      await Loja.privado("/rest/v1/produtos", { metodo: "POST", corpo: novos });
+      mudou = true;
+    }
+    for (const c of (typeof CORRECOES === "undefined" ? [] : CORRECOES)) {
+      const atual = noBanco.get(c.id);
+      const padrao = Loja.PADRAO.find((p) => p.id === c.id);
+      if (!atual || !padrao) continue;
+      const certo = Loja.paraBanco(padrao, atual.ordem);
+      const chave = c.campo === "desc" ? "descricao" : c.campo;
+      const valorAtual = chave === "preco" && atual.preco != null ? Number(atual.preco) : atual[chave];
+      if (JSON.stringify(valorAtual) === JSON.stringify(certo[chave])) continue;
+      if ("de" in c && JSON.stringify(valorAtual) !== JSON.stringify(c.de)) continue;
+      await Loja.privado(`/rest/v1/produtos?id=eq.${encodeURIComponent(c.id)}`, { metodo: "PATCH", corpo: { [chave]: certo[chave] } });
+      mudou = true;
+    }
+    return mudou;
+  }
+
   async function carregar() {
     if (carregando) return;
     carregando = true; erro = "";
@@ -29,6 +54,8 @@ const Dono = (() => {
       if (!produtos.length) { // primeira entrada: leva o cardápio atual para o banco
         await Loja.privado("/rest/v1/loja?id=eq.1", { metodo: "PATCH", corpo: { adicionais: ADICIONAIS } });
         await Loja.privado("/rest/v1/produtos", { metodo: "POST", corpo: Loja.PADRAO.map(Loja.paraBanco) });
+        produtos = await Loja.privado("/rest/v1/produtos?select=*&order=ordem,nome");
+      } else if (await sincronizar(produtos)) {
         produtos = await Loja.privado("/rest/v1/produtos?select=*&order=ordem,nome");
       }
       const [pedidos, loja] = await Promise.all([
