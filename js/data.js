@@ -43,18 +43,19 @@ const HORARIOS = {
 };
 
 const CATEGORIAS = [
+  /* ordem do cardápio: refeições e lanches, depois doces, depois bebidas */
   { id: "almoco", nome: "Almoço", arte: "almoco", foto: "assets/fotos/cat-almoco.webp" },
+  { id: "lanches", nome: "Lanches e Combos", arte: "lanche" , foto: "assets/fotos/cat-lanches.webp" },
+  { id: "bolos", nome: "Bolos, Pães e Omeletes", arte: "bolos" , foto: "assets/fotos/cat-bolos.webp" },
+  { id: "doces", nome: "Vitrine de Doces", arte: "bolos", foto: "assets/fotos/cat-doces.webp" },
+  { id: "sorvetes", nome: "Sorvetes", arte: "sorvete" , foto: "assets/fotos/cat-sorvetes.webp" },
   { id: "cafe", nome: "Café", arte: "cafe" , foto: "assets/fotos/cat-cafe.webp" },
   { id: "cappuccino", nome: "Cappuccino", arte: "cappuccino" , foto: "assets/fotos/cat-cappuccino.webp" },
   { id: "chocolates", nome: "Chocolates", arte: "chocolate" , foto: "assets/fotos/cat-chocolates.webp" },
-  { id: "vitaminas", nome: "Vitaminas, Sodas, Chás e Sucos", arte: "suco" , foto: "assets/fotos/cat-vitaminas.webp" },
-  { id: "milkshake", nome: "Milk Shake", arte: "milkshake" , foto: "assets/fotos/cat-milkshake.webp" },
   { id: "frappuccino", nome: "Frappuccino", arte: "frappuccino" , foto: "assets/fotos/cat-frappuccino.webp" },
-  { id: "bebidas", nome: "Bebidas", arte: "bebida" },
-  { id: "sorvetes", nome: "Sorvetes", arte: "sorvete" , foto: "assets/fotos/cat-sorvetes.webp" },
-  { id: "doces", nome: "Vitrine de Doces", arte: "bolos", foto: "assets/fotos/cat-doces.webp" },
-  { id: "bolos", nome: "Bolos, Pães e Omeletes", arte: "bolos" , foto: "assets/fotos/cat-bolos.webp" },
-  { id: "lanches", nome: "Lanches e Combos", arte: "lanche" , foto: "assets/fotos/cat-lanches.webp" }
+  { id: "milkshake", nome: "Milk Shake", arte: "milkshake" , foto: "assets/fotos/cat-milkshake.webp" },
+  { id: "vitaminas", nome: "Vitaminas, Sodas, Chás e Sucos", arte: "suco" , foto: "assets/fotos/cat-vitaminas.webp" },
+  { id: "bebidas", nome: "Bebidas", arte: "bebida" }
 ];
 
 const ADICIONAIS = [

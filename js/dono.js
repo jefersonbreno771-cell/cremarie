@@ -210,6 +210,33 @@ const Dono = (() => {
         ${hist && hist.id === p.id ? `<div class="mini">${hist.l.length ? hist.l.map((x) => `<div>${hora(x.criado_em)} · ${x.delta > 0 ? "+" : ""}${x.delta} · ${esc(x.motivo)}</div>`).join("") : "Sem movimentação."}</div>` : ""}</div>`;
     }).join("") || `<p class="mini">Nada encontrado.</p>`;
   }
+  /* Aba Vitrine: só os doces. Quem tem quantidade maior que zero aparece
+     no início como "Hoje na vitrine"; zerado sai da vitrine. */
+  function vitrine() {
+    const doces = d.produtos.filter((p) => p.cat === "doces");
+    const valor = (p) => (pendentes.has(p.id) ? pendentes.get(p.id) : p.estoque);
+    const naVitrine = doces.filter((p) => valor(p) != null && valor(p) > 0);
+    const cartao = (p) => {
+      const n = valor(p), mudou = pendentes.has(p.id), dentro = n != null && n > 0;
+      return `<div class="bloco dono-item vitrine-item ${mudou ? "pendente" : ""} ${dentro ? "dentro" : ""}">
+        ${p.foto ? `<img class="vitrine-mini" src="${esc(p.foto)}" alt="">` : ""}
+        <div class="vitrine-info"><strong>${esc(p.nome)}</strong>
+          <span class="dono-tag">${dentro ? `Na vitrine · ${n} ${n === 1 ? "unidade" : "unidades"}` : "Fora da vitrine hoje"}${mudou ? " · não salvo" : ""}${p.ativo ? "" : " · oculto"}</span>
+          <span class="dono-tag">${p.preco == null ? esc(p.nota || "Consultar") : moeda(p.preco)}</span></div>
+        <div class="dono-linha">
+          <button class="btn-mini" data-dono="delta" data-id="${p.id}" data-v="-1" aria-label="Tirar 1" ${n ? "" : "disabled"}>−</button>
+          <input class="dono-qtd" data-dono-qtd="${p.id}" inputmode="numeric" value="${n == null ? "" : n}" placeholder="0" aria-label="Quantidade de ${esc(p.nome)}">
+          <button class="btn-mini" data-dono="delta" data-id="${p.id}" data-v="1" aria-label="Somar 1">+</button>
+          ${dentro ? `<button class="btn-mini ghost" data-dono="vitrine-tirar" data-id="${p.id}">Tirar</button>` : `<button class="btn-mini" data-dono="vitrine-por" data-id="${p.id}">Pôr na vitrine</button>`}
+          <button class="btn-mini ghost" data-dono="editar" data-id="${p.id}">Editar</button>
+        </div></div>`;
+    };
+    return `<section class="bloco"><p class="mini">Coloque a quantidade de cada doce que está na vitrine hoje e toque em <strong>Salvar alterações</strong>. No início do app aparece <strong>"Hoje na vitrine"</strong> com esses doces. Zerado sai da vitrine.</p>
+      <p class="vitrine-resumo"><strong>${naVitrine.length}</strong> ${naVitrine.length === 1 ? "doce na vitrine" : "doces na vitrine"} hoje</p>
+      <div class="dono-linha"><button class="btn-mini ghost" data-dono="vitrine-limpar" ${naVitrine.length ? "" : "disabled"}>Esvaziar vitrine (novo dia)</button>
+      <button class="btn-mini" data-dono="novo-doce">+ Novo doce</button></div></section>
+      ${doces.length ? doces.map(cartao).join("") : `<p class="mini">Nenhum doce cadastrado. Toque em "+ Novo doce".</p>`}`;
+  }
   function pedidos() {
     if (!d.pedidos.length) return `<p class="mini">Nenhum pedido nos últimos 30 dias.</p>`;
     return d.pedidos.map((p) => `<div class="bloco"><div class="resumo-linha"><strong>#${p.numero} · ${esc(p.cliente)}</strong><strong>${moeda(p.total)}</strong></div>
@@ -249,8 +276,8 @@ const Dono = (() => {
       if (!carregando && !erro) setTimeout(carregar, 0);
       return topo("Painel") + (erro ? `<p class="msg-erro">${esc(erro)}</p><button class="btn btn-contorno" data-dono="recarregar">Tentar de novo</button>` : `<p class="mini">Carregando...</p>`);
     }
-    const abas = { painel: "Painel", pedidos: "Pedidos", cardapio: "Cardápio", conta: "Conta" };
-    const corpo = editando ? formulario() : { painel, pedidos, cardapio, conta }[aba]();
+    const abas = { painel: "Painel", vitrine: "Vitrine", pedidos: "Pedidos", cardapio: "Cardápio", conta: "Conta" };
+    const corpo = editando ? formulario() : { painel, vitrine, pedidos, cardapio, conta }[aba]();
     const nAlerta = emAlerta().length;
     return `${topo(editando ? (editando.id ? "Editar item" : "Novo item") : abas[aba])}
       <div class="chips">${Object.entries(abas).map(([k, r]) => `<button class="chip ${k === aba ? "ativo" : ""}" data-dono="aba" data-v="${k}">${r}${k === "painel" && nAlerta ? ` <span class="chip-alerta" aria-label="${nAlerta} para repor">${nAlerta}</span>` : ""}</button>`).join("")}<button class="chip" data-dono="recarregar">Atualizar</button></div>${corpo}${barraSalvar()}`;
@@ -289,6 +316,12 @@ const Dono = (() => {
         pintar(); break;
       }
       case "salvar-estoque": salvarPendentes(); break;
+      case "vitrine-por": pendentes.set(id, Math.max(1, Number(pendentes.get(id) || item.estoque || 0)) || 1); if (pendentes.get(id) === item.estoque) pendentes.delete(id); pintar(); break;
+      case "vitrine-tirar": if (item.estoque === 0) pendentes.delete(id); else pendentes.set(id, 0); pintar(); break;
+      case "vitrine-limpar":
+        d.produtos.filter((p) => p.cat === "doces").forEach((p) => { if (p.estoque === 0) pendentes.delete(p.id); else pendentes.set(p.id, 0); });
+        pintar(); toast("Vitrine esvaziada. Coloque os doces de hoje e salve."); break;
+      case "novo-doce": editando = { cat: "doces", grupos: [] }; remover = false; pintar(); scrollTo(0, 0); break;
       case "desfazer-estoque": pendentes.clear(); pintar(); toast("Alterações desfeitas."); break;
       case "hist":
         if (hist && hist.id === id) { hist = null; pintar(); break; }
