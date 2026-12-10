@@ -80,7 +80,7 @@ const Dono = (() => {
   const campo = (rot, html) => `<label class="campo"><span class="campo-rotulo">${rot}</span>${html}</label>`;
   const topo = (t, s = "") => `<header class="topo-pagina"><p class="olho">Área do Proprietário</p><h1>${t}</h1>${s}</header>`;
   function telaEntrar() {
-    return `${topo("Entrar")}<form class="bloco" data-dono-form="entrar">
+    return `${topo("Entrar")}<form class="bloco" method="post" action="#/dono" data-dono-form="entrar">
       ${campo("E-mail", `<input name="email" type="email" autocomplete="username" required>`)}
       ${campo("Senha", `<input name="senha" type="password" autocomplete="current-password" required>`)}
       ${erro ? `<p class="msg-erro">${esc(erro)}</p>` : ""}
@@ -157,7 +157,7 @@ const Dono = (() => {
       <div class="dono-linha"><button type="button" class="btn-mini ghost" data-dono="voltar">Voltar</button>
       ${p.id ? remover ? `<span class="mini">Apagar de vez?</span><button type="button" class="btn-mini" data-dono="apagar">Sim, apagar</button>` : `<button type="button" class="link-perigo" data-dono="remover">Apagar item</button>` : ""}</div></form>`;
   }
-  const conta = () => `<p class="mini">Conectado como ${esc(Loja.email)}</p><form class="bloco" data-dono-form="senha"><h2 class="bloco-titulo">Alterar senha</h2>
+  const conta = () => `<p class="mini">Conectado como ${esc(Loja.email)}</p><form class="bloco" method="post" action="#/dono" data-dono-form="senha"><h2 class="bloco-titulo">Alterar senha</h2>
       ${campo("Senha atual", `<input name="atual" type="password" autocomplete="current-password" required>`)}${campo("Senha nova", `<input name="nova" type="password" minlength="8" autocomplete="new-password" required>`)}
       <button class="btn btn-primario btn-bloco">Salvar senha</button></form><br><button class="btn btn-contorno btn-bloco" data-dono="sair">Sair</button>`;
 
