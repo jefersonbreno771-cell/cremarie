@@ -1,5 +1,5 @@
 /* =========================================================
-   CreMarie Ice Cream
+   CreMarie Caffè e Gastronomia
    Aplicativo de cardápio e pedidos.
    ========================================================= */
 (() => {
@@ -234,9 +234,9 @@
     if (!topo) return;
     const status = statusCasa();
     topo.innerHTML = `<div class="topbar-linha">
-        <a class="marca" href="#/inicio" aria-label="CreMarie Ice Cream, início">
+        <a class="marca" href="#/inicio" aria-label="CreMarie Caffè e Gastronomia, início">
           <span class="marca-nome">Cre<span class="marca-azul">Marie</span><span class="marca-ponto">.</span></span>
-          <span class="marca-sub">Ice Cream · Delivery</span>
+          <span class="marca-sub">Caffè e Gastronomia</span>
         </a>
         <a class="topbar-dono" href="#/dono" aria-label="Área do Proprietário">${icone("cadeado")}<span>Dono</span></a>
       </div>
@@ -297,7 +297,7 @@
     return `
     <section class="hero">
       ${chuvaDePicoles()}
-      <h1 class="hero-titulo">Sorvete,<br><span class="vazado">café e</span><br>almoço<span class="ponto-rosa">.</span></h1>
+      <h1 class="hero-titulo">CreMarie<br><span class="vazado">Caffè e</span><br>Gastronomia<span class="ponto-rosa">.</span></h1>
       <div class="hero-sub">
         <p>${esc(CASA.bio)} No centro de Dourado, ${esc(CASA.referencia)}.</p>
         <div class="hero-nota" aria-label="Nota ${CASA.avaliacao} de 5 em ${CASA.avaliacoes} avaliações">
@@ -309,7 +309,7 @@
       ${CASA.fotoHero ? `<figure class="hero-foto"><img src="${esc(CASA.fotoHero)}" alt="${esc(CASA.fotoHeroAlt || "")}" fetchpriority="high"></figure>` : ""}
       <div class="hero-acoes">
         <a class="acao-rosa" href="#/cardapio">Ver cardápio</a>
-        <a class="acao-azul" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Ice Cream.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
+        <a class="acao-azul" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Caffè e Gastronomia.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
       </div>
     </section>
 
@@ -398,7 +398,7 @@
 
   /* Picolés pequenos caindo atrás do título da home (some com "reduzir movimento"). */
   function chuvaDePicoles() {
-    const cores = [["#f4659a", "#ff9fc3"], ["#5b9bd5", "#9cc5ec"], ["#f7f4ee", "#ffffff"], ["#7a4a2e", "#a0663f"]];
+    const cores = [["#2bb8c2", "#7fdde3"], ["#3f8fe6", "#9cc5ec"], ["#f7f4ee", "#ffffff"], ["#7a4a2e", "#a0663f"]];
     const picoles = Array.from({ length: 14 }, (_, i) => {
       const [cor, brilho] = cores[i % cores.length];
       const x = (i * 37 + 11) % 100;
@@ -503,7 +503,7 @@
     return `
     <header class="topo-pagina">
       <h1>Cardápio</h1>
-      <p class="topo-sub">Sorvetes, cafés, lanches e almoço. Item esgotado aparece marcado e não entra no pedido.</p>
+      <p class="topo-sub">Cafés, doces, sorvetes, lanches e almoço. Item esgotado aparece marcado e não entra no pedido.</p>
     </header>
     <div class="busca">
       ${icone("busca")}
@@ -574,7 +574,7 @@
     if (data) linhas.push(`Data: ${formatarData(data)}`);
     if (quantidade) linhas.push(`Quantidade: ${quantidade}`);
     if (detalhes) linhas.push(`Detalhes: ${detalhes}`);
-    let mensagem = "Olá! Gostaria de consultar sobre mini salgados sob encomenda na CreMarie Ice Cream.";
+    let mensagem = "Olá! Gostaria de consultar sobre mini salgados sob encomenda na CreMarie Caffè e Gastronomia.";
     if (linhas.length) mensagem += `\n${linhas.join("\n")}`;
     abrirWhatsApp(mensagem);
   }
@@ -592,7 +592,7 @@
 
     <div class="sobre-card contato-sobre">
       <p class="olho">Sobre a casa</p>
-      <h2>CreMarie Ice Cream</h2>
+      <h2>CreMarie Caffè e Gastronomia</h2>
       <p>${esc(CASA.bio)} Cafés especiais, sorvetes cremosos, almoços de fim de semana, porções e lanches, em Dourado/SP.</p>
       <div class="avaliacao">
         ${estrelas()}
@@ -642,7 +642,7 @@
     </section>
 
     <footer class="rodape">
-      <p>CreMarie Ice Cream</p>
+      <p>CreMarie Caffè e Gastronomia</p>
       <p>Dourado/SP · ${esc(CASA.assinatura)}</p>
     </footer>`;
   }
@@ -916,7 +916,7 @@
 
   function montarMensagemPedido() {
     const linhas = [];
-    linhas.push("*Novo pedido — CreMarie Ice Cream*");
+    linhas.push("*Novo pedido — CreMarie Caffè e Gastronomia*");
     linhas.push(`*Cliente:* ${estado.cliente.nome.trim()} / *Telefone:* ${estado.cliente.telefone.trim()}`);
     linhas.push("*Itens do pedido*");
     estado.carrinho.forEach((item, indice) => {
@@ -1289,8 +1289,8 @@
     const detalhe = escolhas.length ? ` (${escolhas.join(" · ")})` : "";
     const mensagem =
       produto.preco == null
-        ? `Olá! Gostaria de consultar o valor de ${produto.nome}${detalhe} na CreMarie Ice Cream.`
-        : `Olá! Gostaria de fazer um pedido de ${produto.nome}${detalhe} na CreMarie Ice Cream.`;
+        ? `Olá! Gostaria de consultar o valor de ${produto.nome}${detalhe} na CreMarie Caffè e Gastronomia.`
+        : `Olá! Gostaria de fazer um pedido de ${produto.nome}${detalhe} na CreMarie Caffè e Gastronomia.`;
     abrirWhatsApp(mensagem);
   }
 

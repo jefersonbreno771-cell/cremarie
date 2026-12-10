@@ -29,8 +29,8 @@
 /* Cores tiradas do logo: fundo preto, casquinha de três cores e o biscoito do cone. */
 :root {
   --noite: #000000;
-  --morango: #f4a6c2;
-  --morango-forte: #ee86ad;
+  --morango: #2bb8c2;
+  --morango-forte: #5fd3db;
   --mirtilo: #6aa5dc;
   --baunilha: #fff8f0;
   --casquinha: #e3b273;
@@ -2292,7 +2292,7 @@ svg {
 .dono-item { padding: 12px 14px; }
 .dono-item.baixo { border-color: var(--morango); }
 .dono-item.baixo .dono-tag { color: var(--morango); font-weight: 800; }
-.dono-item.zero { border-color: var(--morango); background: #2a1620; }
+.dono-item.zero { border-color: var(--morango); background: #0d2a30; }
 .dono-item.zero .dono-tag { color: #ff8a80; font-weight: 800; }
 .dono-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .dono-linha .btn-mini { min-height: 40px; min-width: 44px; border: 1px solid var(--mirtilo); border-radius: 999px; padding: 0 14px; background: var(--turquesa-claro); color: #fff; font-weight: 700; font-size: 13px; }
@@ -2306,7 +2306,8 @@ svg {
 /* =========================================================
    Visual "Placa de sorveteria"
    Tipografia pesada em caixa-alta, preços em fonte mono,
-   linhas finas separando tudo, blocos chapados de rosa e azul.
+   linhas finas separando tudo, blocos chapados em dois tons de azul
+   (turquesa da logo + azul) sobre preto.
    Sem cantos arredondados: tudo reto, como placa de balcão.
    ========================================================= */
 :root {
@@ -2318,10 +2319,11 @@ svg {
   --mudo: #a19dab;
   --linha: rgba(247, 244, 238, 0.16);
   --linha-forte: rgba(247, 244, 238, 0.85);
-  --morango: #f4659a;
-  --morango-forte: #ff8fb8;
-  --mirtilo: #5b9bd5;
-  --mirtilo-fundo: #14406b;
+  /* "morango" virou o turquesa da logo; nomes mantidos para não mexer no resto */
+  --morango: #2bb8c2;
+  --morango-forte: #5fd3db;
+  --mirtilo: #3f8fe6;
+  --mirtilo-fundo: #123e70;
   --verde: #3ecf7a;
   --creme: var(--noite);
   --branco: var(--painel);
@@ -2398,7 +2400,7 @@ a { color: var(--mirtilo); }
 .linha-destaque, .linha-categoria { border-bottom: 1px solid var(--linha); }
 .hero-titulo {
   padding: 22px 16px 0;
-  font-size: clamp(52px, 16.5vw, 92px);
+  font-size: clamp(38px, 12vw, 70px);
   font-stretch: 88%;
   line-height: 0.86;
   letter-spacing: -0.035em;
@@ -2542,7 +2544,7 @@ a { color: var(--mirtilo); }
 .ficha-grupo-topo h3 { font-size: 13px; letter-spacing: 0.08em; }
 .ficha-obrig { background: transparent; color: var(--morango); border: 1px solid var(--morango); font-size: 9.5px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; }
 .opcao { background: transparent; border: 1px solid var(--linha-forte); }
-.opcao.marcada { border-color: var(--morango); background: rgba(244, 101, 154, 0.1); }
+.opcao.marcada { border-color: var(--morango); background: rgba(43, 184, 194, 0.12); }
 .opcao.marcada .opcao-marca { background: var(--morango); border-color: var(--morango); }
 .opcao-preco { font-family: var(--fonte-mono); }
 .ficha-rodape { background: var(--noite); border-top: 1px solid var(--linha); }
@@ -2583,7 +2585,7 @@ a { color: var(--mirtilo); }
 .segmento-item { font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 12.5px; }
 .segmento-item.ativo { background: var(--tinta); color: var(--noite); box-shadow: none; }
 .pagamento { background: transparent; border: 1px solid var(--linha-forte); }
-.pagamento.ativo { border-color: var(--morango); background: rgba(244, 101, 154, 0.1); }
+.pagamento.ativo { border-color: var(--morango); background: rgba(43, 184, 194, 0.12); }
 .cart-item { background: transparent; border: 0; border-bottom: 1px solid var(--linha); box-shadow: none; padding-inline: 0; }
 .cart-item-arte { display: none; }
 .resumo-linha.total strong, .resumo-linha strong { font-family: var(--fonte-mono); }
@@ -2613,7 +2615,7 @@ a { color: var(--mirtilo); }
 .chip.ativo .chip-alerta { background: var(--morango); color: #0b0b0c; }
 
 @media (min-width: 600px) {
-  .hero-titulo { font-size: 84px; }
+  .hero-titulo { font-size: 70px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .faixa-status.aberto .faixa-ponto { animation: none; }

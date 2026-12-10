@@ -19,7 +19,7 @@ const ART = {
   terracota: "#c9704e",
   verde: "#7c9a6d",
   branco: "#ffffff",
-  rosa: "#f06292"
+  rosa: "#2bb8c2"
 };
 
 const __sombra = `<ellipse cx="200" cy="250" rx="104" ry="15" fill="${ART.cafe}" opacity=".08"/>`;
@@ -27,8 +27,8 @@ const __sombra = `<ellipse cx="200" cy="250" rx="104" ry="15" fill="${ART.cafe}"
 function __fundoArte(semente = 0) {
   const combos = [
     ["#d3e8f6", "#ffffff"],
-    ["#ffffff", "#fbd3e0"],
-    ["#d3e8f6", "#fbd3e0"]
+    ["#ffffff", "#cdeff1"],
+    ["#d3e8f6", "#cdeff1"]
   ];
   const [a, b] = combos[semente % combos.length];
   const id = __uidArte("grad");
@@ -126,7 +126,7 @@ function __arteMilkshake() {
     ${__sombra}
     <path d="M146 112h108l-13 130h-82z" fill="${ART.branco}" opacity=".9"/>
     <path d="M151 142h98l-9 96h-80z" fill="${ART.rosa}"/>
-    <path d="M151 142h98l-1.5 14h-95z" fill="#f8d7d0"/>
+    <path d="M151 142h98l-1.5 14h-95z" fill="#d6eef6"/>
     <path d="M162 122c2-22 18-30 38-30s36 8 38 30c-10 14-66 14-76 0z" fill="${ART.creme}"/>
     <circle cx="176" cy="104" r="18" fill="${ART.creme}"/>
     <circle cx="202" cy="94" r="22" fill="${ART.creme}"/>

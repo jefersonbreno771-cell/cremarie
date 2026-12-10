@@ -1,12 +1,12 @@
 /* =========================================================
-   CreMarie Ice Cream
+   CreMarie Caffè e Gastronomia
    Dados da casa e cardápio.
    Para atualizar o cardápio, edite apenas este arquivo.
    ========================================================= */
 
 const CASA = {
-  nome: "CreMarie Ice Cream",
-  assinatura: "Ice Cream • Delivery",
+  nome: "CreMarie Caffè e Gastronomia",
+  assinatura: "Caffè e Gastronomia • Delivery",
   bio: "Essência inesquecível. Sabores que falam por nós.",
   endereco: "Rua Santos Dumont, 397",
   complemento: "Centro, Dourado/SP",
@@ -21,8 +21,8 @@ const CASA = {
   avaliacao: "5,0",
   avaliacoes: 11,
   fotoCapa: "assets/capa.jpg",
-  /* foto grande da home; troque por uma foto real da casa quando tiver */
-  fotoHero: "assets/fotos/hero-milk-shakes.webp",
+  /* foto grande da home (foto real da casa) */
+  fotoHero: "assets/fotos/hero-cremarie.webp",
   fotoHeroAlt: "Copos de milk shake coloridos no balcão da CreMarie",
   fotoSorvete: "assets/fotos/casquinha.webp",
   fuso: "America/Sao_Paulo",
@@ -41,7 +41,7 @@ const HORARIOS = {
 };
 
 const CATEGORIAS = [
-  { id: "almoco", nome: "Almoço", arte: "almoco" },
+  { id: "almoco", nome: "Almoço", arte: "almoco", foto: "assets/fotos/cat-almoco.webp" },
   { id: "cafe", nome: "Café", arte: "cafe" , foto: "assets/fotos/cat-cafe.webp" },
   { id: "cappuccino", nome: "Cappuccino", arte: "cappuccino" , foto: "assets/fotos/cat-cappuccino.webp" },
   { id: "chocolates", nome: "Chocolates", arte: "chocolate" , foto: "assets/fotos/cat-chocolates.webp" },
@@ -73,6 +73,7 @@ const PRODUTOS = [
   /* ---------------- ALMOÇO ---------------- */
   {
     id: "almoco-especial",
+    foto: "assets/fotos/almoco-especial.webp",
     cat: "almoco",
     nome: "Almoço Especial",
     preco: 32,
@@ -158,7 +159,7 @@ const PRODUTOS = [
     id: "machiato",
     cat: "cafe",
     nome: "Machiato",
-    preco: 9,
+    preco: 8,
     desc: "Expresso com leite cremoso."
   },
   {
@@ -188,6 +189,14 @@ const PRODUTOS = [
     nome: "Café com Chantilly",
     preco: 14,
     desc: "Café com chantilly."
+  },
+  {
+    id: "cafe-afogato",
+    foto: "assets/fotos/cafe-afogato.webp",
+    cat: "cafe",
+    nome: "Café Afogato",
+    nota: "Consulte o valor",
+    desc: "Café com sorvete de creme."
   },
 
   /* ---------------- CAPPUCCINO ---------------- */
@@ -356,7 +365,7 @@ const PRODUTOS = [
     foto: "assets/fotos/milk-shake.webp",
     cat: "milkshake",
     nome: "Milk Shake",
-    preco: 13,
+    preco: 12,
     desc: "Cremoso, em 300 ml ou 500 ml. Escolha o sabor.",
     grupos: [
       {
@@ -366,7 +375,7 @@ const PRODUTOS = [
         obrigatorio: true,
         opcoes: [
           { nome: "300 ml" },
-          { nome: "500 ml", preco: 2 }
+          { nome: "500 ml", preco: 3 }
         ]
       },
       {
@@ -384,6 +393,7 @@ const PRODUTOS = [
           { nome: "Oreo" },
           { nome: "Chocolate" },
           { nome: "Maracujá" },
+          { nome: "Lacca" },
           { nome: "Nutella" },
           { nome: "Limão" },
           { nome: "Leite Ninho" }
@@ -495,7 +505,7 @@ const PRODUTOS = [
         titulo: "Escolha o sabor",
         rotulo: "Sabor",
         obrigatorio: true,
-        opcoes: [{ nome: "Chocolate" }, { nome: "Menta" }, { nome: "Baunilha" }]
+        opcoes: [{ nome: "Chocolate" }, { nome: "Mista" }, { nome: "Baunilha" }]
       }
     ]
   },
@@ -577,6 +587,54 @@ const PRODUTOS = [
     preco: 18,
     desc: "Acompanha salada."
   },
+  {
+    id: "banoffe",
+    foto: "assets/fotos/banoffe.webp",
+    cat: "bolos",
+    nome: "Banoffe",
+    nota: "Consulte o valor",
+    desc: "Banana, doce de leite e creme, com cacau por cima."
+  },
+  {
+    id: "bolo-de-uva",
+    foto: "assets/fotos/bolo-de-uva.webp",
+    cat: "bolos",
+    nome: "Bolo de Uva",
+    nota: "Consulte o valor",
+    desc: "Bolo de chocolate com creme e uvas verdes."
+  },
+  {
+    id: "bolo-dois-amores",
+    foto: "assets/fotos/bolo-dois-amores.webp",
+    cat: "bolos",
+    nome: "Bolo Dois Amores",
+    nota: "Consulte o valor",
+    desc: "Chocolate e doce de leite."
+  },
+  {
+    id: "brigadeiro-gourmet",
+    foto: "assets/fotos/brigadeiro-gourmet.webp",
+    cat: "bolos",
+    nome: "Brigadeiro Gourmet",
+    nota: "Consulte o valor",
+    desc: "Brigadeiro gourmet."
+  },
+  {
+    id: "pao-de-mel",
+    foto: "assets/fotos/pao-de-mel.webp",
+    cat: "bolos",
+    nome: "Pão de Mel de Chocolate",
+    nota: "Consulte o valor",
+    desc: "Pão de mel coberto com chocolate."
+  },
+  {
+    id: "pao-de-torresmo",
+    foto: "assets/fotos/pao-de-torresmo.webp",
+    cat: "bolos",
+    nome: "Pão de Torresmo",
+    nota: "Consulte o valor",
+    desc: "Pão de torresmo."
+  },
 
   /* ---------------- LANCHES E COMBOS ---------------- */
   {
@@ -588,6 +646,22 @@ const PRODUTOS = [
     desc: "1 X-Bacon + 1 X-Salada. Acompanha batata.",
     detalhes: "Combo com 1 X-Bacon e 1 X-Salada. Todos os lanches acompanham batata.",
     adicionais: true
+  },
+  {
+    id: "x-bacon-cheddar",
+    foto: "assets/fotos/x-bacon-cheddar.webp",
+    cat: "lanches",
+    nome: "X-Bacon Cheddar",
+    nota: "Consulte o valor",
+    desc: "Hambúrguer, bacon, cheddar e salada. Acompanha batata."
+  },
+  {
+    id: "torta-frango-catupiry",
+    foto: "assets/fotos/torta-frango-catupiry.webp",
+    cat: "lanches",
+    nome: "Torta de Frango com Catupiry",
+    nota: "Consulte o valor",
+    desc: "Fatia de torta de frango com catupiry."
   },
   {
     id: "misto-quente",

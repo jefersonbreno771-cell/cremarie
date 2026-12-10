@@ -1,8 +1,8 @@
-/* Service worker da CreMarie Ice Cream
+/* Service worker da CreMarie Caffè e Gastronomia
    Estratégia: rede primeiro (cardápio sempre atualizado quando há internet)
    e cache como reserva para uso offline. */
 
-const CACHE = "cremarie-v9";
+const CACHE = "cremarie-v10";
 const ESSENCIAIS = [
   "./",
   "./index.html",
@@ -18,7 +18,7 @@ const ESSENCIAIS = [
   "./assets/fonts/archivo.woff2",
   "./assets/fonts/space-mono-400.woff2",
   "./assets/fonts/space-mono-700.woff2",
-  "./assets/fotos/hero-milk-shakes.webp",
+  "./assets/fotos/hero-cremarie.webp",
   "./assets/icone-192.png",
   "./assets/icone-512.png",
   "./assets/icone-maskable-192.png",
