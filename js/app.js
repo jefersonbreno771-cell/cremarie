@@ -491,8 +491,7 @@
       .filter((grupo) => grupo.itens.length)
       .map(
         ({ categoria, itens }) => `<section class="grupo-menu">
-          ${categoria.foto && estado.filtroCategoria === "todas" && !estado.busca.trim() ? `<div class="grupo-foto"><img src="${esc(categoria.foto)}" alt="" loading="lazy"></div>` : ""}
-          <h2 class="grupo-titulo"><span class="sec-num mono">${String(CATEGORIAS.indexOf(categoria) + 1).padStart(2, "0")}</span><span>${esc(categoria.nome)}</span><i class="regua" aria-hidden="true"></i><small class="mono">${itens.length}</small></h2>
+          <h2 class="grupo-titulo">${categoria.foto ? `<img class="grupo-mini" src="${esc(categoria.foto)}" alt="" loading="lazy">` : ""}<span class="sec-num mono">${String(CATEGORIAS.indexOf(categoria) + 1).padStart(2, "0")}</span><span>${esc(categoria.nome)}</span><i class="regua" aria-hidden="true"></i><small class="mono">${itens.length}</small></h2>
           <div class="itens-lista">${itens.map(cardProduto).join("")}</div>
         </section>`
       )
@@ -1163,7 +1162,8 @@
 
     raiz.innerHTML = `<div class="ficha-backdrop" data-acao="fechar-item"></div>
     <section class="ficha ${animar ? "animar" : ""}" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo">
-      <div class="ficha-arte">
+      <div class="ficha-arte ${produto.foto ? "com-foto" : ""}">
+        ${produto.foto ? `<img class="ficha-fundo" src="${esc(produto.foto)}" alt="" aria-hidden="true">` : ""}
         ${midia(produto, produto.arte || categoria.arte, hashSimples(produto.id))}
         <button class="ficha-fechar" data-acao="fechar-item" aria-label="Fechar">${icone("fechar")}</button>
         <span class="ficha-cat">${esc(categoria.nome)}</span>
