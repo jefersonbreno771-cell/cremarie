@@ -25,6 +25,8 @@ const CASA = {
   fotoHero: "assets/fotos/hero-cremarie.webp",
   fotoHeroAlt: "Copos de milk shake coloridos no balcão da CreMarie",
   fotoSorvete: "assets/fotos/casquinha.webp",
+  /* fotos da vitrine de doces na tela inicial */
+  fotosVitrine: ["assets/fotos/bolo-de-uva.webp", "assets/fotos/brigadeiro-gourmet.webp", "assets/fotos/banoffe.webp", "assets/fotos/pao-de-mel.webp"],
   fuso: "America/Sao_Paulo",
   mapa: "https://www.google.com/maps/search/?api=1&query=Rua+Santos+Dumont%2C+401%2C+Centro%2C+Dourado%2C+SP%2C+13590-009"
 };
@@ -50,6 +52,7 @@ const CATEGORIAS = [
   { id: "frappuccino", nome: "Frappuccino", arte: "frappuccino" , foto: "assets/fotos/cat-frappuccino.webp" },
   { id: "bebidas", nome: "Bebidas", arte: "bebida" },
   { id: "sorvetes", nome: "Sorvetes", arte: "sorvete" , foto: "assets/fotos/cat-sorvetes.webp" },
+  { id: "doces", nome: "Vitrine de Doces", arte: "bolos", foto: "assets/fotos/cat-doces.webp" },
   { id: "bolos", nome: "Bolos, Pães e Omeletes", arte: "bolos" , foto: "assets/fotos/cat-bolos.webp" },
   { id: "lanches", nome: "Lanches e Combos", arte: "lanche" , foto: "assets/fotos/cat-lanches.webp" }
 ];
@@ -590,7 +593,7 @@ const PRODUTOS = [
   {
     id: "banoffe",
     foto: "assets/fotos/banoffe.webp",
-    cat: "bolos",
+    cat: "doces",
     nome: "Banoffe",
     nota: "Consulte o valor",
     desc: "Banana, doce de leite e creme, com cacau por cima."
@@ -598,7 +601,7 @@ const PRODUTOS = [
   {
     id: "bolo-de-uva",
     foto: "assets/fotos/bolo-de-uva.webp",
-    cat: "bolos",
+    cat: "doces",
     nome: "Bolo de Uva",
     nota: "Consulte o valor",
     desc: "Bolo de chocolate com creme e uvas verdes."
@@ -606,7 +609,7 @@ const PRODUTOS = [
   {
     id: "bolo-dois-amores",
     foto: "assets/fotos/bolo-dois-amores.webp",
-    cat: "bolos",
+    cat: "doces",
     nome: "Bolo Dois Amores",
     nota: "Consulte o valor",
     desc: "Chocolate e doce de leite."
@@ -614,7 +617,7 @@ const PRODUTOS = [
   {
     id: "brigadeiro-gourmet",
     foto: "assets/fotos/brigadeiro-gourmet.webp",
-    cat: "bolos",
+    cat: "doces",
     nome: "Brigadeiro Gourmet",
     nota: "Consulte o valor",
     desc: "Brigadeiro gourmet."
@@ -622,7 +625,7 @@ const PRODUTOS = [
   {
     id: "pao-de-mel",
     foto: "assets/fotos/pao-de-mel.webp",
-    cat: "bolos",
+    cat: "doces",
     nome: "Pão de Mel de Chocolate",
     nota: "Consulte o valor",
     desc: "Pão de mel coberto com chocolate."
@@ -705,7 +708,13 @@ const CORRECOES = [
   { id: "milk-shake", campo: "preco", de: 13, para: 12 },
   { id: "milk-shake", campo: "grupos" },
   { id: "cascao", campo: "grupos" },
-  { id: "almoco-especial", campo: "foto", de: null }
+  { id: "almoco-especial", campo: "foto", de: null },
+  /* doces passaram para a categoria Vitrine de Doces */
+  { id: "banoffe", campo: "cat", de: "bolos" },
+  { id: "bolo-de-uva", campo: "cat", de: "bolos" },
+  { id: "bolo-dois-amores", campo: "cat", de: "bolos" },
+  { id: "brigadeiro-gourmet", campo: "cat", de: "bolos" },
+  { id: "pao-de-mel", campo: "cat", de: "bolos" }
 ];
 
 /* Itens em destaque na tela inicial */

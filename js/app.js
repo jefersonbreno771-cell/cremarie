@@ -310,6 +310,28 @@
   }
 
   /* ---------------- início ---------------- */
+  /* Vitrine de doces: os doces mudam todo dia. Os que estiverem com estoque
+     maior que zero (o dono marca no painel) aparecem como "Hoje na vitrine". */
+  function vitrineDeDoces() {
+    const doces = PRODUTOS.filter((p) => p.cat === "doces");
+    const hoje = doces.filter((p) => p.estoque != null && p.estoque > 0);
+    const fotos = (CASA.fotosVitrine || []).slice(0, 4);
+    return `<div class="vitrine" aria-labelledby="h-vitrine">
+      ${fotos.length ? `<div class="vitrine-fotos">${fotos.map((f, i) => `<img src="${esc(f)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>`).join("")}<span class="vitrine-selo">Muda todo dia</span></div>` : ""}
+      <div class="vitrine-texto">
+        <p class="vitrine-olho">Vitrine de doces</p>
+        <h2 id="h-vitrine">Conheça nossa vitrine de doces</h2>
+        ${hoje.length
+          ? `<p class="vitrine-hoje"><strong>Hoje na vitrine:</strong> ${hoje.map((p) => esc(p.nome)).join(" · ")}</p>`
+          : `<p class="vitrine-hoje">Todo dia tem doce novo no balcão. Consulte o do dia ou peça já o seu.</p>`}
+      </div>
+      <div class="hero-acoes">
+        <a class="acao-azul" href="${linkWhatsApp(`Olá! Quais doces têm na vitrine da ${CASA.nome} hoje?`)}" target="_blank" rel="noopener">${icone("whatsapp")} Consulte o do dia</a>
+        <button class="acao-rosa" data-acao="ver-categoria" data-cat="doces">Peça já o seu</button>
+      </div>
+    </div>`;
+  }
+
   function vistaInicio() {
     const status = statusCasa();
     const hoje = HORARIOS[status.dia];
@@ -328,11 +350,7 @@
           <span>${CASA.avaliacoes} avaliações</span>
         </div>
       </div>
-      ${CASA.fotoHero ? `<figure class="hero-foto"><img src="${esc(CASA.fotoHero)}" alt="${esc(CASA.fotoHeroAlt || "")}" fetchpriority="high"></figure>` : ""}
-      <div class="hero-acoes">
-        <a class="acao-rosa" href="#/cardapio">Ver cardápio</a>
-        <a class="acao-azul" href="${linkWhatsApp("Olá! Gostaria de fazer um pedido na CreMarie Caffè e Gastronomia.")}" target="_blank" rel="noopener">${icone("whatsapp")} Pedir agora</a>
-      </div>
+      ${vitrineDeDoces()}
     </section>
 
     <section class="faixa-info" aria-label="Resumo da loja">
