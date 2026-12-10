@@ -5,6 +5,8 @@ const Dono = (() => {
   const STATUS = { recebido: "Recebido", preparo: "Em preparo", caminho: "A caminho", entregue: "Entregue", cancelado: "Cancelado" };
   const PROX = { recebido: "preparo", preparo: "caminho", caminho: "entregue" };
   let d = null, aba = "painel", busca = "", erro = "", carregando = false, editando = null, hist = null, cancelar = null, remover = false, soAlerta = false, periodo = 7;
+  /* Mudanças de estoque esperando o dono tocar em "Salvar alterações" (id -> quantidade ou null) */
+  const pendentes = new Map();
 
   const dia = (data) => new Date(data).toLocaleDateString("en-CA", { timeZone: CASA.fuso });
   const hora = (data) => new Date(data).toLocaleString("pt-BR", { timeZone: CASA.fuso, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -44,6 +46,27 @@ const Dono = (() => {
     }
     return mudou;
   }
+
+  let salvando = false;
+  async function salvarPendentes() {
+    if (salvando || !pendentes.size) return;
+    salvando = true; pintar();
+    const lista = [...pendentes.entries()];
+    let falhou = 0;
+    for (const [id, novo] of lista) {
+      try { await Loja.rpc("ajustar_estoque", { p_id: id, p_novo: novo }); pendentes.delete(id); }
+      catch (e) { falhou += 1; }
+    }
+    salvando = false;
+    await carregar();
+    await Loja.carregar().catch(() => {});
+    toast(falhou ? `Não deu para salvar ${falhou} item(ns). Tente de novo.` : "Alterações salvas! Os clientes já veem o estoque novo.");
+  }
+  const barraSalvar = () => pendentes.size ? `<div class="dono-salvar" role="region" aria-label="Alterações não salvas">
+      <p><strong>${pendentes.size}</strong> ${pendentes.size === 1 ? "mudança" : "mudanças"} sem salvar</p>
+      <div class="dono-salvar-botoes"><button class="btn-mini ghost" data-dono="desfazer-estoque" ${salvando ? "disabled" : ""}>Desfazer</button>
+      <button class="btn btn-primario" data-dono="salvar-estoque" ${salvando ? "disabled" : ""}>${salvando ? "Salvando..." : "Salvar alterações"}</button></div></div>` : "";
+  window.addEventListener("beforeunload", (ev) => { if (pendentes.size) { ev.preventDefault(); ev.returnValue = ""; } });
 
   async function carregar() {
     if (carregando) return;
@@ -176,8 +199,9 @@ const Dono = (() => {
   const estoque = () => `<h2 class="dono-h2" id="dono-estoque">${soAlerta ? "Itens para repor" : "Estoque"}</h2>${campoBusca()}<p class="mini">“Sem controle” vende sempre. Digite uma quantidade para controlar; deixe vazio para desligar.</p><div id="dono-lista">${listaEstoque()}</div>`;
   function listaEstoque() {
     return filtrados().map((p) => {
-      const n = p.estoque;
-      const s = n == null ? ["", "Sem controle"] : n <= 0 ? ["zero", "Esgotado"] : n <= ESTOQUE_ALERTA ? ["baixo", `Acabando · restam ${n}`] : ["", "Em estoque"];
+      const mudou = pendentes.has(p.id);
+      const n = mudou ? pendentes.get(p.id) : p.estoque;
+      const s = mudou ? ["pendente", n == null ? "Sem controle · não salvo" : `${n} · não salvo`] : n == null ? ["", "Sem controle"] : n <= 0 ? ["zero", "Esgotado"] : n <= ESTOQUE_ALERTA ? ["baixo", `Acabando · restam ${n}`] : ["", `Em estoque · ${n}`];
       return `<div class="bloco dono-item ${s[0]}"><div><strong>${esc(p.nome)}</strong><span class="dono-tag">${s[1]}${p.ativo ? "" : " · oculto"}</span></div>
         <div class="dono-linha"><button class="btn-mini" data-dono="delta" data-id="${p.id}" data-v="-1" aria-label="Tirar 1" ${n ? "" : "disabled"}>−</button>
         <input class="dono-qtd" data-dono-qtd="${p.id}" inputmode="numeric" value="${n == null ? "" : n}" placeholder="—" aria-label="Quantidade de ${esc(p.nome)}">
@@ -229,7 +253,7 @@ const Dono = (() => {
     const corpo = editando ? formulario() : { painel, pedidos, cardapio, conta }[aba]();
     const nAlerta = emAlerta().length;
     return `${topo(editando ? (editando.id ? "Editar item" : "Novo item") : abas[aba])}
-      <div class="chips">${Object.entries(abas).map(([k, r]) => `<button class="chip ${k === aba ? "ativo" : ""}" data-dono="aba" data-v="${k}">${r}${k === "painel" && nAlerta ? ` <span class="chip-alerta" aria-label="${nAlerta} para repor">${nAlerta}</span>` : ""}</button>`).join("")}<button class="chip" data-dono="recarregar">Atualizar</button></div>${corpo}`;
+      <div class="chips">${Object.entries(abas).map(([k, r]) => `<button class="chip ${k === aba ? "ativo" : ""}" data-dono="aba" data-v="${k}">${r}${k === "painel" && nAlerta ? ` <span class="chip-alerta" aria-label="${nAlerta} para repor">${nAlerta}</span>` : ""}</button>`).join("")}<button class="chip" data-dono="recarregar">Atualizar</button></div>${corpo}${barraSalvar()}`;
   }
 
   /* ---- ações ---- */
@@ -256,9 +280,16 @@ const Dono = (() => {
         if (alvo) alvo.scrollIntoView({ behavior: "smooth", block: "start" });
         break;
       }
-      case "recarregar": erro = ""; carregar(); break;
+      case "recarregar": if (pendentes.size) { toast("Salve ou desfaça as alterações antes de atualizar."); break; } erro = ""; carregar(); break;
       case "modo": fazer(() => Loja.privado("/rest/v1/loja?id=eq.1", { metodo: "PATCH", corpo: { modo: v } }), "Loja atualizada."); break;
-      case "delta": b.disabled = true; fazer(() => Loja.rpc("ajustar_estoque", { p_id: id, p_delta: Number(v) })); break;
+      case "delta": {
+        const atual = pendentes.has(id) ? pendentes.get(id) : item.estoque;
+        pendentes.set(id, Math.max(0, (atual || 0) + Number(v)));
+        if (pendentes.get(id) === item.estoque) pendentes.delete(id);
+        pintar(); break;
+      }
+      case "salvar-estoque": salvarPendentes(); break;
+      case "desfazer-estoque": pendentes.clear(); pintar(); toast("Alterações desfeitas."); break;
       case "hist":
         if (hist && hist.id === id) { hist = null; pintar(); break; }
         try { hist = { id, l: await Loja.privado(`/rest/v1/movimentos?produto_id=eq.${id}&order=id.desc&limit=15`) }; } catch (e) { toast(falha(e)); }
@@ -284,7 +315,10 @@ const Dono = (() => {
     if (!id) return;
     const t = ev.target.value.trim();
     if (t && !/^\d{1,5}$/.test(t)) { toast("Digite só números."); pintar(); return; }
-    fazer(() => Loja.rpc("ajustar_estoque", { p_id: id, p_novo: t ? Number(t) : null }), "Estoque salvo.");
+    const item = d && d.produtos.find((p) => p.id === id);
+    const novo = t ? Number(t) : null;
+    if (item && novo === item.estoque) pendentes.delete(id); else pendentes.set(id, novo);
+    pintar();
   });
   document.addEventListener("submit", async (ev) => {
     const tipo = ev.target.dataset.donoForm;

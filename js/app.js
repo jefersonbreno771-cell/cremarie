@@ -176,11 +176,13 @@
     if (temVariacaoDePreco(produto)) return `a partir de ${moeda(menorPreco(produto))}`;
     return moeda(produto.preco);
   }
-  /* Avisa o cliente quando o item está acabando (o esgotado já aparece no preço). */
+  /* Mostra ao cliente quantas unidades ainda tem (o esgotado já aparece no preço).
+     Itens "sem controle" de estoque não mostram nada. */
   function seloEstoque(produto) {
     const n = produto.estoque;
-    if (n == null || n <= 0 || n > ESTOQUE_ALERTA) return "";
-    return `<span class="selo-estoque">${n === 1 ? "Última unidade" : `Últimas ${n} unidades`}</span>`;
+    if (n == null || n <= 0) return "";
+    if (n <= ESTOQUE_ALERTA) return `<span class="selo-estoque">${n === 1 ? "Última unidade" : `Últimas ${n} unidades`}</span>`;
+    return `<span class="selo-estoque ok">${n} em estoque</span>`;
   }
   /* ---------------- avisos ---------------- */
   let __toastTimer = null;
