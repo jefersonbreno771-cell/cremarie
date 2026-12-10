@@ -2684,3 +2684,24 @@ a { color: var(--mirtilo); }
 .inst-faixa-x { background: none; color: var(--mudo); width: 36px; height: 40px; display: grid; place-items: center; }
 @keyframes instDescer { from { opacity: 0; transform: translate(-50%, -16px); } }
 @media (prefers-reduced-motion: reduce) { .inst-seta span, .inst-faixa, .inst-folha, .inst-fundo { animation: none; } }
+
+/* Gráfico de vendas da Área do Proprietário */
+.graf-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.graf-topo .bloco-titulo { margin: 0; }
+.graf-total { font-family: var(--fonte-mono); font-weight: 700; font-size: 30px; line-height: 1.1; margin: 12px 0 2px; color: var(--tinta); }
+.graf-comp { margin: 6px 0 0; font-size: 13px; font-weight: 800; }
+.graf-comp.sobe { color: var(--morango); }
+.graf-comp.desce { color: var(--erro); }
+.graf-svg { display: block; width: 100%; height: auto; margin: 14px 0 6px; overflow: visible; }
+.graf-barra { fill: var(--mirtilo); }
+.graf-barra.hoje { fill: var(--morango); }
+.graf-barra.vazia { fill: var(--linha); }
+.graf-eixo { stroke: var(--linha-forte); stroke-width: 1; }
+.graf-valor { fill: var(--tinta); font-family: var(--fonte-mono); font-size: 9.5px; text-anchor: middle; }
+.graf-dia { fill: var(--mudo); font-size: 10px; font-weight: 700; text-anchor: middle; text-transform: uppercase; letter-spacing: 0.04em; }
+.graf-dia.hoje { fill: var(--morango); }
+.graf-resumo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; text-align: center; }
+.graf-resumo div { border: 1px solid var(--linha); padding: 10px 4px; }
+.graf-resumo strong { display: block; font-family: var(--fonte-mono); font-size: 15px; color: var(--tinta); }
+.graf-resumo span { font-size: 11px; color: var(--mudo); }
+.graf-nota { margin-top: 10px; }

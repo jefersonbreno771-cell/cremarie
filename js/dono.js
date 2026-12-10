@@ -4,7 +4,7 @@ const Dono = (() => {
   const { esc, moeda, toast, icone } = C;
   const STATUS = { recebido: "Recebido", preparo: "Em preparo", caminho: "A caminho", entregue: "Entregue", cancelado: "Cancelado" };
   const PROX = { recebido: "preparo", preparo: "caminho", caminho: "entregue" };
-  let d = null, aba = "painel", busca = "", erro = "", carregando = false, editando = null, hist = null, cancelar = null, remover = false, soAlerta = false;
+  let d = null, aba = "painel", busca = "", erro = "", carregando = false, editando = null, hist = null, cancelar = null, remover = false, soAlerta = false, periodo = 7;
 
   const dia = (data) => new Date(data).toLocaleDateString("en-CA", { timeZone: CASA.fuso });
   const hora = (data) => new Date(data).toLocaleString("pt-BR", { timeZone: CASA.fuso, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -100,6 +100,63 @@ const Dono = (() => {
       ${l.length > 6 ? `<p class="mini">E mais ${l.length - 6}.</p>` : ""}
       <button class="btn btn-primario btn-bloco" data-dono="so-alerta">${soAlerta ? "Mostrar todo o estoque" : "Repor agora"}</button></section>`;
   }
+  /* Gráfico de vendas: barras por dia, fácil de ler. Pedidos cancelados não contam. */
+  function grafico() {
+    const validos = d.pedidos.filter((p) => p.status !== "cancelado");
+    const porDia = {};
+    validos.forEach((p) => { const k = dia(p.criado_em); porDia[k] = porDia[k] || { total: 0, qtd: 0 }; porDia[k].total += Number(p.total); porDia[k].qtd += 1; });
+    const nomes = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+    const dias = Array.from({ length: periodo }, (_, i) => {
+      const t = Date.now() - (periodo - 1 - i) * 864e5;
+      const k = dia(t);
+      const [a, m, dd] = k.split("-").map(Number);
+      const semana = new Date(Date.UTC(a, m - 1, dd, 12)).getUTCDay();
+      return { k, rotulo: periodo === 7 ? nomes[semana] : String(dd), data: `${String(dd).padStart(2, "0")}/${String(m).padStart(2, "0")}`, ...(porDia[k] || { total: 0, qtd: 0 }) };
+    });
+    const total = dias.reduce((s, x) => s + x.total, 0);
+    const pedidos = dias.reduce((s, x) => s + x.qtd, 0);
+    const ticket = pedidos ? total / pedidos : 0;
+    const max = Math.max(...dias.map((x) => x.total), 1);
+    const melhor = dias.reduce((a, b) => (b.total > a.total ? b : a), dias[0]);
+    let comparacao = "";
+    if (periodo === 7) {
+      const inicioAnt = dia(Date.now() - 13 * 864e5), fimAnt = dia(Date.now() - 7 * 864e5);
+      const anterior = validos.filter((p) => { const k = dia(p.criado_em); return k >= inicioAnt && k <= fimAnt; }).reduce((s, p) => s + Number(p.total), 0);
+      if (anterior > 0) {
+        const pct = Math.round(((total - anterior) / anterior) * 100);
+        comparacao = `<p class="graf-comp ${pct >= 0 ? "sobe" : "desce"}">${pct >= 0 ? "▲" : "▼"} ${Math.abs(pct)}% em relação aos 7 dias anteriores</p>`;
+      }
+    }
+    const W = 320, H = 150, base = 128, topo = 18, gap = periodo === 7 ? 10 : 3;
+    const larg = (W - gap * (periodo - 1)) / periodo;
+    const curto = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1).replace(".", ",")} mil` : `${Math.round(v)}`);
+    const barras = dias.map((x, i) => {
+      const h = x.total ? Math.max(4, ((base - topo) * x.total) / max) : 2;
+      const xx = i * (larg + gap);
+      const hoje = i === periodo - 1;
+      const mostraRotulo = periodo === 7 || i % 5 === 4 || hoje;
+      return `<g><title>${x.data}: ${moeda(x.total)} · ${x.qtd} pedido(s)</title>
+        <rect x="${xx.toFixed(1)}" y="${(base - h).toFixed(1)}" width="${larg.toFixed(1)}" height="${h.toFixed(1)}" class="graf-barra ${hoje ? "hoje" : ""} ${x.total ? "" : "vazia"}"/>
+        ${periodo === 7 && x.total ? `<text x="${(xx + larg / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" class="graf-valor">${curto(x.total)}</text>` : ""}
+        ${mostraRotulo ? `<text x="${(hoje && periodo === 30 ? xx + larg : xx + larg / 2).toFixed(1)}" y="${H - 4}" class="graf-dia ${hoje ? "hoje" : ""}" ${hoje && periodo === 30 ? 'text-anchor="end" style="text-anchor:end"' : ""}>${hoje ? "hoje" : x.rotulo}</text>` : ""}</g>`;
+    }).join("");
+    const chip = (v, r) => `<button class="chip ${periodo === v ? "ativo" : ""}" data-dono="periodo" data-v="${v}">${r}</button>`;
+    return `<section class="bloco graf">
+      <div class="graf-topo"><h2 class="bloco-titulo">Vendas</h2><div class="chips">${chip(7, "7 dias")}${chip(30, "30 dias")}</div></div>
+      <p class="graf-total">${moeda(total)}</p>
+      <p class="mini">vendido nos últimos ${periodo} dias</p>
+      ${comparacao}
+      <svg class="graf-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vendas por dia nos últimos ${periodo} dias">
+        <line x1="0" y1="${base + 0.5}" x2="${W}" y2="${base + 0.5}" class="graf-eixo"/>${barras}
+      </svg>
+      <div class="graf-resumo">
+        <div><strong>${pedidos}</strong><span>pedidos</span></div>
+        <div><strong>${moeda(ticket)}</strong><span>média por pedido</span></div>
+        <div><strong>${melhor.total ? (periodo === 7 ? nomes[new Date(Date.UTC(...melhor.k.split("-").map((n, j) => (j === 1 ? Number(n) - 1 : Number(n))), 12)).getUTCDay()] : melhor.data) : "—"}</strong><span>melhor dia</span></div>
+      </div>
+      <p class="mini graf-nota">O valor é o que entrou nos pedidos feitos pelo app (sem os cancelados). O lucro é esse valor menos os custos da casa.</p>
+    </section>`;
+  }
   function painel() {
     const hoje = d.pedidos.filter((p) => dia(p.criado_em) === dia(Date.now()) && p.status !== "cancelado");
     const baixos = emAlerta();
@@ -109,6 +166,7 @@ const Dono = (() => {
     const m = (v, r) => `<button class="chip ${d.modo === v ? "ativo" : ""}" data-dono="modo" data-v="${v}">${r}</button>`;
     return `${alerta()}<section class="bloco"><h2 class="bloco-titulo">Loja</h2><div class="chips">${m("auto", "Seguir horário")}${m("aberto", "Aberta")}${m("fechado", "Fechada")}</div></section>
       <div class="dono-nums"><div class="bloco"><strong>${hoje.length}</strong><span>pedidos hoje</span></div><div class="bloco"><strong>${moeda(hoje.reduce((s, p) => s + Number(p.total), 0))}</strong><span>faturamento hoje</span></div><div class="bloco"><strong>${baixos.length}</strong><span>para repor</span></div></div>
+      ${grafico()}
       <section class="bloco"><h2 class="bloco-titulo">Mais vendidos <small>(30 dias)</small></h2>${top.length ? top.map(([n, q]) => `<div class="resumo-linha"><span>${esc(n)}</span><strong>${q}</strong></div>`).join("") : `<p class="mini">Ainda não há vendas.</p>`}</section>
       ${estoque()}`;
   }
@@ -190,6 +248,7 @@ const Dono = (() => {
     const { id, v } = b.dataset;
     const item = d && id && d.produtos.find((p) => p.id === id);
     switch (b.dataset.dono) {
+      case "periodo": periodo = Number(v) === 30 ? 30 : 7; pintar(); break;
       case "aba": aba = v; editando = null; busca = ""; hist = null; soAlerta = false; pintar(); break;
       case "so-alerta": {
         soAlerta = !soAlerta; busca = ""; pintar();
