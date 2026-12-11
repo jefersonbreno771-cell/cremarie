@@ -2402,7 +2402,7 @@ a { color: var(--mirtilo); }
   padding: 22px 16px 0;
   font-size: clamp(38px, 12vw, 70px);
   font-stretch: 88%;
-  line-height: 0.86;
+  line-height: 0.94;
   letter-spacing: -0.035em;
 }
 .hero-titulo .vazado { color: transparent; -webkit-text-stroke: 2px var(--tinta); }
@@ -2758,3 +2758,21 @@ a { color: var(--mirtilo); }
 .vitrine-item.dentro .dono-tag:first-of-type { color: var(--mirtilo); font-weight: 800; }
 .vitrine-resumo { margin: 8px 0 12px; font-size: 14px; }
 .vitrine-resumo strong { color: var(--morango); font-family: var(--fonte-mono); font-size: 20px; }
+
+/* ---- Acabamento profissional (dez/2026) ---- */
+/* Item sem foto: selo da marca no mesmo quadrado, para a lista ficar alinhada */
+.item-marca { display: grid; place-items: center; background: linear-gradient(145deg, #0f2a2e, #0b0b0c 70%); }
+.item-marca b { width: 30px; height: 30px; display: grid; place-items: center; transform: rotate(45deg); background: var(--morango); color: #0b0b0c; font-weight: 900; font-size: 15px; }
+.item-marca i { font-style: normal; transform: rotate(-45deg); }
+.item-card .item-preco.consultar { max-width: none; white-space: nowrap; }
+/* Telas vazias: ícone grande em vez de ilustração clara */
+.vazio-icone { width: 92px; height: 92px; margin: 0 auto 18px; display: grid; place-items: center; border: 1px solid var(--linha-forte); color: var(--morango); }
+.vazio-icone svg { width: 40px; height: 40px; }
+/* Contato: @ longos não quebram no meio */
+.contato-link-valor { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* Rodapé: Instagram ocupa a linha toda */
+.rodape-insta { grid-column: 1 / -1; }
+.rodape-insta a { display: inline-flex; align-items: center; gap: 8px; }
+.rodape-insta svg { width: 16px; height: 16px; }
+/* Balão do WhatsApp recolhe depois de alguns segundos */
+.zap-flutuante.so-botao .zap-balao { opacity: 0; transform: translateX(10px) scale(0.9); pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease; }

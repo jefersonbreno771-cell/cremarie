@@ -55,7 +55,7 @@ const CATEGORIAS = [
   { id: "frappuccino", nome: "Frappuccino", arte: "frappuccino" , foto: "assets/fotos/cat-frappuccino.webp" },
   { id: "milkshake", nome: "Milk Shake", arte: "milkshake" , foto: "assets/fotos/cat-milkshake.webp" },
   { id: "vitaminas", nome: "Vitaminas, Sodas, Chás e Sucos", arte: "suco" , foto: "assets/fotos/cat-vitaminas.webp" },
-  { id: "bebidas", nome: "Bebidas", arte: "bebida" }
+  { id: "bebidas", nome: "Bebidas", arte: "bebida", foto: "assets/fotos/cat-bebidas.webp" }
 ];
 
 const ADICIONAIS = [

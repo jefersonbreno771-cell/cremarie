@@ -284,6 +284,7 @@
     zap.classList.toggle("acima", !$("#cart-bar").hidden);
     if (zap.dataset.pronto) return;
     zap.dataset.pronto = "1";
+    setTimeout(() => zap.classList.add("so-botao"), 7000);
     const link = linkWhatsApp(`Olá! Vim pelo app da ${CASA.nome} e gostaria de falar com vocês.`);
     zap.innerHTML = `<a class="zap-balao" href="${link}" target="_blank" rel="noopener">Fale conosco</a>
       <a class="zap-botao" href="${link}" target="_blank" rel="noopener" aria-label="Fale conosco pelo WhatsApp">
@@ -340,7 +341,6 @@
     const n2 = (n) => String(n).padStart(2, "0");
     return `
     <section class="hero">
-      ${chuvaDePicoles()}
       <h1 class="hero-titulo">CreMarie<br><span class="vazado">Caffè e</span><br>Gastronomia<span class="ponto-rosa">.</span></h1>
       <div class="hero-sub">
         <p>${esc(CASA.bio)} No centro de Dourado, ${esc(CASA.referencia)}.</p>
@@ -431,6 +431,7 @@
         <div><dt>Endereço</dt><dd>${esc(CASA.endereco)}<br>${esc(CASA.complemento)}</dd></div>
         <div><dt>WhatsApp</dt><dd><a href="${linkWhatsApp("Olá! Vim pelo cardápio digital da CreMarie.")}" target="_blank" rel="noopener">${CASA.whatsappExibicao}</a></dd></div>
         <div><dt>Telefone</dt><dd><a href="tel:+${CASA.telefone}">${CASA.telefoneExibicao}</a></dd></div>
+        <div class="rodape-insta"><dt>Instagram</dt><dd><a href="${CASA.instagram}" target="_blank" rel="noopener">${icone("instagram")} ${esc(CASA.instagramExibicao)}</a></dd></div>
       </dl>
       <p class="rodape-nota">${esc(CASA.nome)} · Dourado/SP · <a class="link-dono" href="#/dono">Área do Proprietário</a>${typeof Instalar === "undefined" || !Instalar.disponivel() ? "" : ` · <button type="button" class="link-dono link-botao" data-instalar="abrir">Instalar o app</button>`}</p>
     </footer>`;
@@ -501,10 +502,10 @@
   function cardProduto(produto) {
     const consultar = produto.preco == null;
     const esgotado = Loja.esgotado(produto);
-    const preco = esgotado ? "Esgotado" : consultar ? esc(produto.nota || "Consultar")
+    const preco = esgotado ? "Esgotado" : consultar ? "Consultar"
       : temVariacaoDePreco(produto) ? `<small>a partir de</small>${moeda(menorPreco(produto))}` : moeda(produto.preco);
-    return `<article class="item-card ${produto.foto ? "com-foto" : ""} ${esgotado ? "esgotado" : ""}" data-acao="abrir-item" data-id="${produto.id}" tabindex="0" role="button" aria-label="${esc(produto.nome)}">
-      ${produto.foto ? `<img class="item-foto" src="${esc(produto.foto)}" alt="" loading="lazy" decoding="async">` : ""}
+    return `<article class="item-card com-foto ${esgotado ? "esgotado" : ""}" data-acao="abrir-item" data-id="${produto.id}" tabindex="0" role="button" aria-label="${esc(produto.nome)}">
+      ${produto.foto ? `<img class="item-foto" src="${esc(produto.foto)}" alt="" loading="lazy" decoding="async">` : `<span class="item-foto item-marca" aria-hidden="true"><b><i>C</i></b></span>`}
       <div class="item-corpo">
         <h3 class="item-nome">${esc(produto.nome)}</h3>
         <p class="item-desc">${esc(produto.desc)}</p>
@@ -518,7 +519,7 @@
     const lista = produtosFiltrados();
     if (!lista.length) {
       return `<div class="vazio-lista">
-        <div class="vazio-arte">${arte("vazio", 1)}</div>
+        <div class="vazio-icone">${icone("busca")}</div>
         <h2>Nada por aqui</h2>
         <p>Tente outro termo ou remova os filtros.</p>
         <button class="btn btn-contorno" data-acao="limpar-filtros">Limpar filtros</button>
@@ -724,7 +725,7 @@
         <h1>Seu pedido</h1>
       </header>
       <div class="carrinho-vazio">
-        <div class="vazio-arte">${arte("vazio", 0)}</div>
+        <div class="vazio-icone">${icone("sacola")}</div>
         <h2>Seu carrinho está vazio</h2>
         <p>Que tal um café ou um milk shake para começar?</p>
         <a class="btn btn-primario" href="#/cardapio">Ver cardápio</a>
