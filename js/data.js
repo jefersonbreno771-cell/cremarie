@@ -450,6 +450,7 @@ const PRODUTOS = [
   },
   {
     id: "agua-com-gas",
+    foto: "assets/fotos/agua-com-gas.webp",
     cat: "bebidas",
     nome: "Água com Gás",
     preco: 5,
@@ -457,6 +458,7 @@ const PRODUTOS = [
   },
   {
     id: "agua-sem-gas",
+    foto: "assets/fotos/agua-sem-gas.webp",
     cat: "bebidas",
     nome: "Água sem Gás",
     preco: 4,
@@ -464,6 +466,7 @@ const PRODUTOS = [
   },
   {
     id: "cervejas",
+    foto: "assets/fotos/cervejas.webp",
     cat: "bebidas",
     nome: "Cervejas",
     nota: "Ver à disposição",
