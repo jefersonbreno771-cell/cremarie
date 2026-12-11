@@ -436,6 +436,7 @@ const PRODUTOS = [
   /* ---------------- BEBIDAS ---------------- */
   {
     id: "refrigerante-lata",
+    foto: "assets/fotos/refrigerante-lata.webp",
     cat: "bebidas",
     nome: "Refrigerante Lata",
     preco: 7,
@@ -443,6 +444,7 @@ const PRODUTOS = [
   },
   {
     id: "refrigerante-600",
+    foto: "assets/fotos/refrigerante-600.webp",
     cat: "bebidas",
     nome: "Refrigerante 600 ml",
     preco: 9,
