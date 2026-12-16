@@ -2,14 +2,55 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CreMarie · novo endereço</title>
-<meta http-equiv="refresh" content="0; url=https://cardapiocremarie.github.io/">
 <link rel="canonical" href="https://cardapiocremarie.github.io/">
-<script>location.replace("https://cardapiocremarie.github.io/" + location.hash);</script>
-<style>body{font-family:system-ui,sans-serif;background:#0e1416;color:#f3efe8;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:24px}a{color:#2bb8c2}</style>
+<meta name="theme-color" content="#0e1416">
+<script>
+  /* No navegador: vai direto pro endereço novo.
+     No app antigo instalado na tela inicial: mostra a tela pra trocar de app. */
+  (function () {
+    var instalado = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    if (!instalado) location.replace("https://cardapiocremarie.github.io/" + location.hash);
+  })();
+</script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0e1416;color:#f3efe8;display:flex;align-items:center;justify-content:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom))}
+  main{max-width:420px;width:100%}
+  h1{font-size:30px;line-height:1.15;margin:0 0 10px}
+  p{color:#c9d3d4;font-size:17px;line-height:1.5;margin:0 0 22px}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:16px;background:#2bb8c2;color:#00191b;font-weight:700;font-size:18px;text-decoration:none;margin-bottom:26px}
+  ol{margin:0;padding:0;list-style:none;counter-reset:p}
+  li{counter-increment:p;position:relative;padding:0 0 18px 48px;font-size:16px;line-height:1.45;color:#e6ecec}
+  li::before{content:counter(p);position:absolute;left:0;top:-2px;width:32px;height:32px;border-radius:50%;background:#1d2a2d;color:#2bb8c2;display:grid;place-items:center;font-weight:700}
+  b{color:#fff}
+  .so{display:none}
+  .ios .so-ios,.android .so-android{display:inline}
+  small{display:block;color:#8fa0a2;font-size:14px;margin-top:6px}
+</style>
 </head>
 <body>
-<p>O app da CreMarie mudou de endereço.<br><a href="https://cardapiocremarie.github.io/">Abrir cardapiocremarie.github.io</a></p>
+<main>
+  <h1>O app da CreMarie mudou de endereço</h1>
+  <p>Este ícone é o app antigo e não vai mais ser atualizado. Instale o novo e apague este. Seus pedidos e sua conta continuam os mesmos.</p>
+  <a class="btn" href="https://cardapiocremarie.github.io/" target="_blank" rel="noopener">Abrir o app novo</a>
+  <ol>
+    <li>Toque em <b>Abrir o app novo</b> e instale ele na tela inicial<span class="so so-ios"> (botão Compartilhar, depois <b>Adicionar à Tela de Início</b>)</span><span class="so so-android"> (menu ⋮, depois <b>Instalar app</b>)</span>.</li>
+    <li>Entre de novo na sua conta, se você tinha conta.</li>
+    <li>Apague este ícone antigo: <b>segure o dedo no ícone</b> e escolha <span class="so so-ios"><b>Remover app</b></span><span class="so so-android"><b>Desinstalar</b></span><span class="so so-outro"><b>Remover</b></span>.</li>
+  </ol>
+  <small>O endereço novo é cardapiocremarie.github.io</small>
+</main>
+<script>
+  (function () {
+    var ua = navigator.userAgent, d = document.documentElement;
+    var ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    d.className = ios ? "ios" : (/Android/.test(ua) ? "android" : "");
+    if (!ios && !/Android/.test(ua)) document.querySelectorAll(".so-outro").forEach(function (e) { e.style.display = "inline"; });
+    /* troca o service worker antigo por este e limpa o cache do app velho */
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+  })();
+</script>
 </body>
 </html>
